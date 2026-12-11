@@ -3,13 +3,6 @@ import { findBusinessOverviewByUserId } from "../models/businessModel.js";
 
 const PLATFORM_MODULES = [
   {
-    key: "sales-pos",
-    title: "Sales & Offline POS",
-    description:
-      "Fast billing with barcode scanning, VAT invoices, and offline-first sync.",
-    status: "Ready",
-  },
-  {
     key: "inventory",
     title: "Multi-Branch Inventory",
     description:
