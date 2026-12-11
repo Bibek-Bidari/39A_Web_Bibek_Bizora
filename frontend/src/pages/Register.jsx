@@ -1,16 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
+import Alert from "../components/ui/Alert";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 import {
   BUSINESS_TYPE_OPTIONS,
   validateRegister,
 } from "../utils/validators";
 
 export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({
     name: "",
     businessName: "",
@@ -22,6 +27,8 @@ export default function Register() {
     acceptedTerms: false,
   });
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, type, value, checked } = e.target;
@@ -32,10 +39,30 @@ export default function Register() {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setServerError("");
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: form.name.trim(),
+        businessName: form.businessName.trim(),
+        businessType: form.businessType,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password,
+        acceptedTerms: form.acceptedTerms,
+      });
+      navigate("/login", { state: { registered: true } });
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -52,6 +79,8 @@ export default function Register() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Alert>{serverError}</Alert>
+
         <Input
           id="name"
           name="name"
@@ -158,8 +187,8 @@ export default function Register() {
           )}
         </div>
 
-        <Button type="submit" className="mt-1 w-full">
-          Create business account
+        <Button type="submit" className="mt-1 w-full" disabled={submitting}>
+          {submitting ? "Creating account..." : "Create business account"}
         </Button>
       </form>
     </AuthCard>
