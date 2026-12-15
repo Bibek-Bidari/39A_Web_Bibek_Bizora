@@ -1,5 +1,6 @@
 import { AppError } from "../utils/appError.js";
 import { findBusinessOverviewByUserId } from "../models/businessModel.js";
+import { getProductSummary } from "../models/productModel.js";
 
 const PLATFORM_MODULES = [
   {
@@ -45,8 +46,11 @@ export async function getOverview(req, res) {
     throw new AppError("Business profile not found", 404);
   }
 
+  const productSummary = await getProductSummary(overview.business.business_id);
+
   res.json({
     ...overview,
+    productSummary,
     modules: PLATFORM_MODULES,
   });
 }

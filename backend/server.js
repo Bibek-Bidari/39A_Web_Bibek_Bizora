@@ -9,6 +9,7 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import businessRoutes from "./src/routes/businessRoutes.js";
+import productRoutes from "./src/routes/productRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -37,6 +38,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/business", protect, businessRoutes);
+app.use("/api/products", protect, productRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({
