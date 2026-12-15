@@ -3,6 +3,7 @@ const variants = {
   outline: "border border-brand-600 text-brand-700 hover:bg-brand-50",
   ghost: "text-slate-700 hover:bg-slate-100",
   light: "bg-white text-brand-700 hover:bg-brand-50 shadow-xs",
+  danger: "bg-red-600 text-white hover:bg-red-700 shadow-xs",
 };
 
 export default function Button({
