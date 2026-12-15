@@ -41,6 +41,7 @@ export default function Register() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setServerError("");
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
@@ -142,12 +143,15 @@ export default function Register() {
           id="password"
           name="password"
           label="Password"
-          placeholder="Minimum 8 characters"
+          placeholder="8+ chars with letters and numbers"
           autoComplete="new-password"
           value={form.password}
           onChange={handleChange}
           error={errors.password}
         />
+        <p className="-mt-2.5 text-xs text-slate-500">
+          Must be 8–72 characters and include at least one letter and one number.
+        </p>
 
         <PasswordInput
           id="confirmPassword"

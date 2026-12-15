@@ -27,6 +27,7 @@ export default function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setServerError("");
     const nextErrors = validateLogin(form);
     setErrors(nextErrors);
