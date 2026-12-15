@@ -10,7 +10,6 @@ import {
 import {
   createOwnerWithBusiness,
   findByEmail,
-  findById,
 } from "../models/userModel.js";
 
 export async function register(req, res) {
@@ -84,11 +83,7 @@ export async function login(req, res) {
 }
 
 export async function me(req, res) {
-  const user = await findById(req.userId);
-  if (!user) {
-    throw new AppError("User no longer exists", 401);
-  }
-  res.json({ user });
+  res.json({ user: req.user });
 }
 
 export function logout(req, res) {
