@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -36,7 +35,7 @@ const REPORT_TEMPLATES = [
 
 export default function Reports() {
   return (
-    <Container className="py-8 sm:py-12">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
@@ -83,6 +82,6 @@ export default function Reports() {
           </Card>
         ))}
       </div>
-    </Container>
+    </div>
   );
 }

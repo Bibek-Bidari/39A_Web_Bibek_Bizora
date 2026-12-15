@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
@@ -21,7 +20,7 @@ export default function BusinessProfile() {
   }, []);
 
   return (
-    <Container className="py-8 sm:py-12">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
@@ -144,6 +143,6 @@ export default function BusinessProfile() {
           </div>
         )
       )}
-    </Container>
+    </div>
   );
 }

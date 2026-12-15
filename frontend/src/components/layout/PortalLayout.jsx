@@ -3,17 +3,19 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 function getInitials(name = "") {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "BZ";
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "BZ"
+  );
 }
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, isOwner, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -23,16 +25,19 @@ export default function PortalLayout() {
 
   const navItems = [
     { label: "Dashboard", to: "/dashboard", end: true },
+    ...(isOwner ? [{ label: "User Management", to: "/team" }] : []),
+    { label: "Product Management", to: "/products" },
+    { label: "Financial Reports", to: "/reports" },
+    { label: "Business / Branches", to: "/business" },
   ];
 
   const upcomingModules = [
-    "User Management",
-    "Product Management",
-    "Inventory",
-    "Sales Management",
+    "Sales & POS",
+    "Invoices",
     "Purchase Management",
-    "Financial Reports",
-    "Business / Branches",
+    "Supplier Management",
+    "Customer Khata",
+    "Expense & Accounting",
   ];
 
   return (
@@ -92,7 +97,7 @@ export default function PortalLayout() {
           ))}
 
           <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Platform Modules
+            Upcoming Modules
           </p>
           {upcomingModules.map((label) => (
             <div
@@ -145,7 +150,7 @@ export default function PortalLayout() {
               Menu
             </button>
             <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 sm:flex">
-              <span>Workspace:</span>
+              <span>Business:</span>
               <span className="font-semibold text-slate-800">
                 {user?.business_name || "Bizora Store"}
               </span>
