@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
@@ -19,117 +18,189 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <Container className="py-8 sm:py-12">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-            Bizora Dashboard
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Welcome, {user.name}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              Executive Dashboard
+            </h1>
+            <span className="rounded-full bg-brand-50 px-3 py-0.5 text-xs font-semibold capitalize text-brand-700">
+              {user.role} Access
+            </span>
+          </div>
           <p className="mt-1 text-sm text-slate-600">
-            Role: <span className="font-semibold capitalize">{user.role}</span>{" "}
-            &middot; Member since{" "}
-            {new Date(user.created_at).toLocaleDateString()}
+            Welcome, <strong className="text-slate-900">{user.name}</strong>{" "}
+            &middot; Role:{" "}
+            <span className="font-semibold capitalize text-slate-900">
+              {user.role}
+            </span>{" "}
+            &middot; Created:{" "}
+            <span className="font-medium text-slate-800">
+              {new Date(user.created_at).toLocaleString()}
+            </span>
           </p>
         </div>
 
-        {user.business_name && (
-          <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
-            <p className="text-xs font-medium text-brand-700">Active Business</p>
-            <p className="text-base font-bold text-slate-900">
-              {user.business_name}
-            </p>
-            <p className="text-xs text-slate-600">
-              {user.business_type} &middot; {user.branch_name || "Main Branch"}
-            </p>
-          </div>
-        )}
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs">
+          <span>{overview?.business?.fiscal_year_start || "FY 2081/82 B.S."}</span>
+          <span className="text-slate-300">|</span>
+          <span className="text-brand-700">
+            {user.business_name || "Active Business"}
+          </span>
+        </div>
       </div>
 
-      <div className="mt-6">
-        <Alert>{error}</Alert>
-      </div>
+      <Alert>{error}</Alert>
 
       {loading ? (
-        <p className="mt-6 text-slate-600">Loading your business workspace...</p>
+        <p className="text-sm text-slate-600">
+          Loading your business workspace...
+        </p>
       ) : (
         overview && (
           <>
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              <Card>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <Card className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Business Profile
                 </p>
-                <p className="mt-2 text-lg font-bold text-slate-900">
+                <p className="mt-2 text-xl font-bold text-slate-900">
                   {overview.business.business_name}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Category: {overview.business.business_type}
+                <p className="mt-1 text-xs font-medium text-emerald-700">
+                  {overview.business.business_type} &middot;{" "}
+                  {overview.business.tax_mode === "vat"
+                    ? "VAT Registered (13%)"
+                    : "PAN Registered"}
                 </p>
               </Card>
 
-              <Card>
+              <Card className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Active Branches
                 </p>
-                <p className="mt-2 text-lg font-bold text-slate-900">
+                <p className="mt-2 text-xl font-bold text-slate-900">
                   {overview.branches.length}{" "}
                   {overview.branches.length === 1 ? "Branch" : "Branches"}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Primary: {overview.branches[0]?.name || "Main Branch"}
+                <p className="mt-1 text-xs text-slate-600">
+                  Primary: {overview.branches[0]?.name || "Main Branch"} (
+                  {overview.branches[0]?.location || "Head Office"})
                 </p>
               </Card>
 
-              <Card>
+              <Card className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Team &amp; Contact
                 </p>
-                <p className="mt-2 text-lg font-bold text-slate-900">
+                <p className="mt-2 text-xl font-bold text-slate-900">
                   {overview.teamCount}{" "}
-                  {overview.teamCount === 1 ? "User" : "Users"}
+                  {overview.teamCount === 1 ? "Active User" : "Active Users"}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-xs text-slate-600">
                   Phone: {overview.business.business_phone}
+                </p>
+              </Card>
+
+              <Card className="p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Account Info
+                </p>
+                <p className="mt-2 text-xl font-bold capitalize text-slate-900">
+                  {user.role}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  {user.email}
                 </p>
               </Card>
             </div>
 
-            <h2 className="mt-10 text-xl font-bold text-slate-900">
-              Business Management Modules
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Core Bizora modules configured for{" "}
-              <span className="font-medium text-slate-800">
-                {overview.business.business_type}
-              </span>{" "}
-              operations.
-            </p>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {overview.modules.map((mod) => (
-                <Card key={mod.key} className="flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-slate-900">
-                        {mod.title}
-                      </h3>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        {mod.status}
-                      </span>
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <Card>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900">
+                        Business Management Modules
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Core Bizora modules configured for{" "}
+                        {overview.business.business_type} operations.
+                      </p>
                     </div>
-                    <p className="mt-2 text-sm text-slate-600">
-                      {mod.description}
-                    </p>
+                  </div>
+
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {overview.modules.map((mod) => (
+                      <div
+                        key={mod.key}
+                        className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-bold text-slate-900">
+                            {mod.title}
+                          </h3>
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            {mod.status}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                          {mod.description}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </Card>
-              ))}
+              </div>
+
+              <div className="lg:col-span-4">
+                <Card>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Workspace &amp; Tax Setup
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Persisted onboarding settings for this business
+                  </p>
+
+                  <dl className="mt-4 space-y-3 text-sm">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <dt className="text-xs text-slate-500">PAN / VAT No.</dt>
+                      <dd className="font-semibold text-slate-900">
+                        {overview.business.vat_number || "Not set"}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <dt className="text-xs text-slate-500">Invoice Prefix</dt>
+                      <dd className="font-mono text-xs font-semibold text-slate-900">
+                        {overview.business.invoice_prefix || "INV-2081/82-"}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <dt className="text-xs text-slate-500">Currency</dt>
+                      <dd className="font-semibold text-slate-900">
+                        {overview.business.currency || "NPR"}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <dt className="text-xs text-slate-500">Calendar Mode</dt>
+                      <dd className="text-xs font-semibold text-slate-900">
+                        {overview.business.calendar_mode || "B.S. + A.D."}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-xs text-slate-500">POS Register</dt>
+                      <dd className="text-xs font-semibold text-slate-900">
+                        {overview.business.pos_register_label || "Register #01"}
+                      </dd>
+                    </div>
+                  </dl>
+                </Card>
+              </div>
             </div>
           </>
         )
       )}
-    </Container>
+    </div>
   );
 }
