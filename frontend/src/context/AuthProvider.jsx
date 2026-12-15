@@ -32,8 +32,29 @@ export default function AuthProvider({ children }) {
     setUser(null);
   }
 
+  const isOwner = user?.role === "owner";
+  const isAccountant = user?.role === "accountant";
+  const isStaff = user?.role === "staff";
+  const canEditProducts = isOwner || isAccountant;
+  const canDeleteProducts = isOwner;
+  const canManageTeam = isOwner;
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isOwner,
+        isAccountant,
+        isStaff,
+        canEditProducts,
+        canDeleteProducts,
+        canManageTeam,
+        login,
+        register,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
