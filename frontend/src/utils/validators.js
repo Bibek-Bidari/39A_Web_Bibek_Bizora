@@ -303,3 +303,28 @@ export function validateTeamMember({ name, email, phone, password, role }) {
 
   return errors;
 }
+
+export function validateTeamMemberUpdate({ name, phone, role }) {
+  const errors = {};
+
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    errors.name = "Full name must be between 2 and 100 characters";
+  }
+
+  const digits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (
+    !PHONE_REGEX.test(phone.trim()) ||
+    digits.length < 7 ||
+    digits.length > 15
+  ) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+
+  if (!TEAM_ROLE_OPTIONS.includes(role)) {
+    errors.role = "Select accountant or staff";
+  }
+
+  return errors;
+}
