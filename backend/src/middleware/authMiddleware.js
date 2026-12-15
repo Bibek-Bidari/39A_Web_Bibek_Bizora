@@ -24,6 +24,10 @@ export async function protect(req, res, next) {
     throw new AppError("User no longer exists", 401);
   }
 
+  if (user.is_active === false) {
+    throw new AppError("Account is deactivated", 403);
+  }
+
   req.user = user;
   req.userId = user.id;
   next();

@@ -285,3 +285,51 @@ export async function updateUserRole({ userId, businessId, role }) {
   }
   return findById(result.rows[0].id);
 }
+
+export async function updateTeamMember({
+  userId,
+  businessId,
+  name,
+  phone,
+  role,
+}) {
+  const result = await pool.query(
+    `UPDATE users
+     SET name = $1, phone = $2, role = $3
+     WHERE id = $4 AND business_id = $5
+     RETURNING id`,
+    [name, phone, role, userId, businessId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findById(result.rows[0].id);
+}
+
+export async function updateUserActiveStatus({
+  userId,
+  businessId,
+  isActive,
+}) {
+  const result = await pool.query(
+    `UPDATE users
+     SET is_active = $1
+     WHERE id = $2 AND business_id = $3
+     RETURNING id`,
+    [Boolean(isActive), userId, businessId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findById(result.rows[0].id);
+}
+
+export async function deleteTeamMember(userId, businessId) {
+  const result = await pool.query(
+    `DELETE FROM users
+     WHERE id = $1 AND business_id = $2
+     RETURNING id, name, email, role`,
+    [userId, businessId],
+  );
+  return result.rows[0];
+}

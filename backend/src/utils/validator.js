@@ -252,3 +252,30 @@ export function validateRoleUpdate(body) {
   }
   return null;
 }
+
+export function validateTeamMemberUpdate(body) {
+  const { name, phone, role } = body ?? {};
+
+  if (
+    typeof name !== "string" ||
+    typeof phone !== "string" ||
+    typeof role !== "string"
+  ) {
+    return "Name, phone, and role are required";
+  }
+
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    return "Full name must be between 2 and 100 characters";
+  }
+
+  const digits = phone.replace(/\D/g, "");
+  if (!PHONE_REGEX.test(phone.trim()) || digits.length < 7 || digits.length > 15) {
+    return "Enter a valid phone number";
+  }
+
+  if (!TEAM_ASSIGNABLE_ROLES.includes(role.trim())) {
+    return "Role must be accountant or staff";
+  }
+
+  return null;
+}

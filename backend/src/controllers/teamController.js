@@ -3,12 +3,16 @@ import { AppError } from "../utils/appError.js";
 import {
   validateRoleUpdate,
   validateTeamMember,
+  validateTeamMemberUpdate,
 } from "../utils/validator.js";
 import {
   createTeamMember,
+  deleteTeamMember,
   findBusinessUserById,
   findBusinessUsers,
   findByEmail,
+  updateTeamMember,
+  updateUserActiveStatus,
   updateUserRole,
 } from "../models/userModel.js";
 
@@ -18,6 +22,24 @@ function parseUserId(value) {
     throw new AppError("Invalid user id", 400);
   }
   return id;
+}
+
+async function getMutableTeamMember(req) {
+  const userId = parseUserId(req.params.id);
+  if (userId === req.user.id) {
+    throw new AppError("You cannot modify your own owner account", 400);
+  }
+
+  const target = await findBusinessUserById(userId, req.user.business_id);
+  if (!target) {
+    throw new AppError("Team member not found", 404);
+  }
+
+  if (target.role === "owner") {
+    throw new AppError("Owner account cannot be modified or deleted", 400);
+  }
+
+  return target;
 }
 
 export async function getTeam(req, res) {
@@ -52,30 +74,65 @@ export async function addTeamMember(req, res) {
 }
 
 export async function changeTeamRole(req, res) {
-  const userId = parseUserId(req.params.id);
-  if (userId === req.user.id) {
-    throw new AppError("You cannot change your own owner role", 400);
-  }
+  const target = await getMutableTeamMember(req);
 
   const error = validateRoleUpdate(req.body);
   if (error) {
     throw new AppError(error, 400);
   }
 
-  const target = await findBusinessUserById(userId, req.user.business_id);
-  if (!target) {
-    throw new AppError("Team member not found", 404);
-  }
-
-  if (target.role === "owner") {
-    throw new AppError("Owner role cannot be reassigned", 400);
-  }
-
   const member = await updateUserRole({
-    userId,
+    userId: target.id,
     businessId: req.user.business_id,
     role: req.body.role.trim(),
   });
 
   res.json({ message: "Team member role updated", member });
+}
+
+export async function editTeamMember(req, res) {
+  const target = await getMutableTeamMember(req);
+
+  const error = validateTeamMemberUpdate(req.body);
+  if (error) {
+    throw new AppError(error, 400);
+  }
+
+  const member = await updateTeamMember({
+    userId: target.id,
+    businessId: req.user.business_id,
+    name: req.body.name.trim(),
+    phone: req.body.phone.trim(),
+    role: req.body.role.trim(),
+  });
+
+  res.json({ message: "Team member updated", member });
+}
+
+export async function toggleTeamStatus(req, res) {
+  const target = await getMutableTeamMember(req);
+
+  if (typeof req.body?.isActive !== "boolean") {
+    throw new AppError("isActive boolean is required", 400);
+  }
+
+  const member = await updateUserActiveStatus({
+    userId: target.id,
+    businessId: req.user.business_id,
+    isActive: req.body.isActive,
+  });
+
+  res.json({
+    message: member.is_active
+      ? "Team member activated"
+      : "Team member deactivated",
+    member,
+  });
+}
+
+export async function removeTeamMember(req, res) {
+  const target = await getMutableTeamMember(req);
+  const deleted = await deleteTeamMember(target.id, req.user.business_id);
+
+  res.json({ message: "Team member deleted", member: deleted });
 }
