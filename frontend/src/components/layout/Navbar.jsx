@@ -47,15 +47,16 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-700"
-            >
-              {link.label}
-            </a>
-          ))}
+          {!user &&
+            links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-700"
+              >
+                {link.label}
+              </a>
+            ))}
           <Link
             to="/terms"
             className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-700"

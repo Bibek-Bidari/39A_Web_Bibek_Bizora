@@ -170,11 +170,16 @@ export default function ProductForm({
           />
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button type="submit" disabled={submitting}>
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+          <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
             {submitting ? "Saving..." : submitLabel}
           </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="w-full sm:w-auto"
+          >
             Cancel
           </Button>
         </div>

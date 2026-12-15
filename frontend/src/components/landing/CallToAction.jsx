@@ -22,8 +22,8 @@ export default function CallToAction() {
             <Button
               as={Link}
               to="/login"
-              variant="outline"
-              className="border-white/40 text-white hover:bg-brand-700 sm:min-w-36"
+              variant="ghost"
+              className="border border-white/40 text-white hover:bg-brand-700 sm:min-w-36"
             >
               Sign in
             </Button>
