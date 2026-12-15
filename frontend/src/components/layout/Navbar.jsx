@@ -22,7 +22,7 @@ function BizoraMark() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, isOwner, logout } = useAuth();
   const navigate = useNavigate();
 
   function closeMenu() {
@@ -64,16 +64,30 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <>
-              <span className="text-sm text-slate-600">
+              <span className="mr-1 text-sm text-slate-600">
                 Hi, <strong className="font-semibold text-slate-900">{user.name}</strong>
               </span>
-              <Button as={Link} to="/dashboard" variant="ghost">
+              <Button as={Link} to="/dashboard" variant="ghost" className="px-3 text-sm">
                 Dashboard
               </Button>
-              <Button variant="outline" onClick={handleLogout}>
+              <Button as={Link} to="/products" variant="ghost" className="px-3 text-sm">
+                Products
+              </Button>
+              <Button as={Link} to="/business" variant="ghost" className="px-3 text-sm">
+                Business
+              </Button>
+              <Button as={Link} to="/reports" variant="ghost" className="px-3 text-sm">
+                Reports
+              </Button>
+              {isOwner && (
+                <Button as={Link} to="/team" variant="ghost" className="px-3 text-sm">
+                  Team
+                </Button>
+              )}
+              <Button variant="outline" onClick={handleLogout} className="px-4 text-sm">
                 Log out
               </Button>
             </>
@@ -124,7 +138,7 @@ export default function Navbar() {
               {user ? (
                 <>
                   <p className="px-3 text-sm text-slate-600">
-                    Signed in as {user.name}
+                    Signed in as {user.name} ({user.role})
                   </p>
                   <Button
                     as={Link}
@@ -134,6 +148,40 @@ export default function Navbar() {
                   >
                     Dashboard
                   </Button>
+                  <Button
+                    as={Link}
+                    to="/products"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Products &amp; Stock
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/business"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Business Profile
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/reports"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Reports
+                  </Button>
+                  {isOwner && (
+                    <Button
+                      as={Link}
+                      to="/team"
+                      variant="outline"
+                      onClick={closeMenu}
+                    >
+                      Team &amp; Roles
+                    </Button>
+                  )}
                   <Button onClick={handleLogout}>Log out</Button>
                 </>
               ) : (
