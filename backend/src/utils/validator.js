@@ -17,6 +17,7 @@ export function validateRegister(body) {
     email,
     phone,
     password,
+    vatNumber,
     acceptedTerms,
   } = body ?? {};
 
@@ -60,6 +61,13 @@ export function validateRegister(body) {
     return "Password must be at most 72 characters";
   }
 
+  if (vatNumber !== undefined && String(vatNumber).trim() !== "") {
+    const panDigits = String(vatNumber).replace(/\D/g, "");
+    if (panDigits.length !== 9) {
+      return "PAN / VAT number must be 9 digits";
+    }
+  }
+
   if (acceptedTerms !== true) {
     return "You must agree to the Terms and Conditions";
   }
@@ -68,18 +76,27 @@ export function validateRegister(body) {
 }
 
 export function validateLogin(body) {
-  const { email, password } = body ?? {};
+  const rawIdentifier = body?.identifier ?? body?.email;
+  const password = body?.password;
   if (
-    typeof email !== "string" ||
+    typeof rawIdentifier !== "string" ||
     typeof password !== "string" ||
-    !email.trim() ||
+    !rawIdentifier.trim() ||
     !password
   ) {
-    return "Email and password are required";
+    return "Email or mobile number and password are required";
   }
 
-  if (!EMAIL_REGEX.test(email.trim())) {
-    return "Email is not valid";
+  const trimmed = rawIdentifier.trim();
+  if (trimmed.includes("@")) {
+    if (!EMAIL_REGEX.test(trimmed)) {
+      return "Email is not valid";
+    }
+  } else {
+    const digits = trimmed.replace(/\D/g, "");
+    if (!PHONE_REGEX.test(trimmed) || digits.length < 7 || digits.length > 15) {
+      return "Enter a valid email or mobile number";
+    }
   }
 
   return null;
