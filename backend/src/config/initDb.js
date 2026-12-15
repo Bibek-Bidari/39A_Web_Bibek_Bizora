@@ -4,6 +4,8 @@ import {
   createBranchesTable,
 } from "../models/businessModel.js";
 import { createUsersTable } from "../models/userModel.js";
+import { createProductsTable } from "../models/productModel.js";
+import { seedSampleProducts } from "./seedProducts.js";
 
 export async function initDb() {
   await ensureDatabase();
@@ -11,4 +13,6 @@ export async function initDb() {
   await createBusinessesTable();
   await createBranchesTable();
   await createUsersTable();
+  await createProductsTable();
+  await seedSampleProducts();
 }
