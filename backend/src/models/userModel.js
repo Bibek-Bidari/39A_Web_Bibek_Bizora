@@ -1,5 +1,7 @@
 import pool from "../config/db.js";
 
+export const USER_ROLES = ["owner", "accountant", "staff"];
+
 export async function createUsersTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -105,4 +107,61 @@ export async function createOwnerWithBusiness({
   } finally {
     client.release();
   }
+}
+
+export async function findBusinessUsers(businessId) {
+  const result = await pool.query(
+    `SELECT ${USER_SELECT}
+     FROM users u
+     LEFT JOIN businesses b ON b.id = u.business_id
+     LEFT JOIN branches br ON br.id = u.branch_id
+     WHERE u.business_id = $1
+     ORDER BY u.id`,
+    [businessId],
+  );
+  return result.rows;
+}
+
+export async function findBusinessUserById(userId, businessId) {
+  const result = await pool.query(
+    `SELECT ${USER_SELECT}
+     FROM users u
+     LEFT JOIN businesses b ON b.id = u.business_id
+     LEFT JOIN branches br ON br.id = u.branch_id
+     WHERE u.id = $1 AND u.business_id = $2`,
+    [userId, businessId],
+  );
+  return result.rows[0];
+}
+
+export async function createTeamMember({
+  businessId,
+  branchId,
+  name,
+  email,
+  phone,
+  passwordHash,
+  role,
+}) {
+  const result = await pool.query(
+    `INSERT INTO users (business_id, branch_id, name, email, phone, password_hash, role)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING id`,
+    [businessId, branchId ?? null, name, email, phone, passwordHash, role],
+  );
+  return findById(result.rows[0].id);
+}
+
+export async function updateUserRole({ userId, businessId, role }) {
+  const result = await pool.query(
+    `UPDATE users
+     SET role = $1
+     WHERE id = $2 AND business_id = $3
+     RETURNING id`,
+    [role, userId, businessId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findById(result.rows[0].id);
 }
