@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
+import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
 import { getBusinessOverview } from "../api/business";
 
+const MODULE_LINKS = {
+  inventory: { to: "/products", label: "Open Inventory" },
+  reports: { to: "/reports", label: "Preview Reports" },
+};
+
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, isOwner } = useAuth();
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,6 +104,41 @@ export default function Dashboard() {
               </Card>
             </div>
 
+            {overview.productSummary && (
+              <Card className="mt-4 flex flex-col gap-4 border-brand-100 bg-brand-50/40 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                    Live Inventory Snapshot
+                  </p>
+                  <p className="mt-1 text-base font-bold text-slate-900">
+                    {overview.productSummary.total_products} Products &middot;{" "}
+                    {overview.productSummary.total_units} Units in Stock
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {overview.productSummary.low_stock_count} low-stock{" "}
+                    {overview.productSummary.low_stock_count === 1
+                      ? "item"
+                      : "items"}{" "}
+                    requiring attention
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button as={Link} to="/products">
+                    Manage Products
+                  </Button>
+                  <Button as={Link} to="/business" variant="outline">
+                    Business Profile
+                  </Button>
+                  {isOwner && (
+                    <Button as={Link} to="/team" variant="ghost">
+                      Manage Team
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            )}
+
             <h2 className="mt-10 text-xl font-bold text-slate-900">
               Business Management Modules
             </h2>
@@ -109,23 +151,36 @@ export default function Dashboard() {
             </p>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {overview.modules.map((mod) => (
-                <Card key={mod.key} className="flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-slate-900">
-                        {mod.title}
-                      </h3>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        {mod.status}
-                      </span>
+              {overview.modules.map((mod) => {
+                const action = MODULE_LINKS[mod.key];
+                return (
+                  <Card key={mod.key} className="flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-slate-900">
+                          {mod.title}
+                        </h3>
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                          {mod.status}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">
+                        {mod.description}
+                      </p>
                     </div>
-                    <p className="mt-2 text-sm text-slate-600">
-                      {mod.description}
-                    </p>
-                  </div>
-                </Card>
-              ))}
+                    {action && (
+                      <div className="mt-4 border-t border-slate-100 pt-3">
+                        <Link
+                          to={action.to}
+                          className="text-sm font-semibold text-brand-700 hover:underline"
+                        >
+                          {action.label} &rarr;
+                        </Link>
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
             </div>
           </>
         )
