@@ -26,6 +26,20 @@ export const PRODUCT_UNITS = ["pcs", "kg", "box", "pack", "bottle", "liter"];
 
 export const TEAM_ASSIGNABLE_ROLES = ["accountant", "staff"];
 
+export const INVOICE_PAYMENT_MODES = ["Cash", "Fonepay", "Card", "Khata / Due"];
+export const INVOICE_PAYMENT_STATUSES = ["Paid", "Partial", "Unpaid"];
+export const PURCHASE_PAYMENT_STATUSES = ["Paid", "Partial", "Unpaid"];
+
+export function parseBooleanField(value, defaultValue = false) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "true") return true;
+    if (normalized === "false") return false;
+  }
+  return defaultValue;
+}
+
 function validateEmailAndPhone(email, phone) {
   if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
     return "Email is not valid";
@@ -116,7 +130,7 @@ export function validateRegister(body) {
     }
   }
 
-  if (acceptedTerms !== true) {
+  if (acceptedTerms !== true && acceptedTerms !== "true") {
     return "You must agree to the Terms and Conditions";
   }
 
@@ -277,5 +291,168 @@ export function validateTeamMemberUpdate(body) {
     return "Role must be accountant or staff";
   }
 
+  return null;
+}
+
+export function validateForgotPassword(body) {
+  const identifier = (body?.identifier ?? body?.email ?? "").trim();
+  if (!identifier) {
+    return "Email or mobile number is required";
+  }
+  if (identifier.includes("@")) {
+    if (!EMAIL_REGEX.test(identifier)) {
+      return "Email is not valid";
+    }
+  } else {
+    const digits = identifier.replace(/\D/g, "");
+    if (!PHONE_REGEX.test(identifier) || digits.length < 7 || digits.length > 15) {
+      return "Enter a valid email or mobile number";
+    }
+  }
+  return null;
+}
+
+export function validateResetPassword(body) {
+  const identifierErr = validateForgotPassword(body);
+  if (identifierErr) return identifierErr;
+
+  if (typeof body?.code !== "string" || !/^\d{6}$/.test(body.code.trim())) {
+    return "Enter the 6-digit verification code";
+  }
+
+  const passwordErr = validatePasswordStrength(body?.newPassword);
+  if (passwordErr) return passwordErr;
+
+  if (body?.confirmPassword !== undefined && body.confirmPassword !== body.newPassword) {
+    return "Passwords do not match";
+  }
+  return null;
+}
+
+export function validateProfileUpdate(body) {
+  const { name, phone, designation } = body ?? {};
+  if (typeof name !== "string" || typeof phone !== "string") {
+    return "Name and phone number are required";
+  }
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    return "Full name must be between 2 and 100 characters";
+  }
+  const digits = phone.replace(/\D/g, "");
+  if (!PHONE_REGEX.test(phone.trim()) || digits.length < 7 || digits.length > 15) {
+    return "Enter a valid phone number";
+  }
+  if (designation !== undefined && String(designation).trim().length > 80) {
+    return "Designation must be at most 80 characters";
+  }
+  return null;
+}
+
+export function validatePasswordChange(body) {
+  const { currentPassword, newPassword, confirmPassword } = body ?? {};
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    return "Current password is required";
+  }
+  const passwordErr = validatePasswordStrength(newPassword);
+  if (passwordErr) return passwordErr;
+  if (confirmPassword !== undefined && confirmPassword !== newPassword) {
+    return "New passwords do not match";
+  }
+  return null;
+}
+
+export function validateInvoiceCreate(body) {
+  const { customerName, paymentMode, items, discount, amountPaid } = body ?? {};
+  if (typeof customerName !== "string" || customerName.trim().length < 2) {
+    return "Customer name is required";
+  }
+  if (!INVOICE_PAYMENT_MODES.includes(String(paymentMode || "").trim())) {
+    return "Select a valid payment mode";
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    return "Add at least one product item to create an invoice";
+  }
+  for (const item of items) {
+    const qty = Number(item?.qty);
+    const unitPrice = Number(item?.unitPrice);
+    if (!item?.productName || String(item.productName).trim().length < 1) {
+      return "Each invoice item must have a product name";
+    }
+    if (!Number.isInteger(qty) || qty < 1) {
+      return "Item quantity must be at least 1";
+    }
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      return "Item unit price must be 0 or greater";
+    }
+  }
+  const parsedDiscount = Number(discount ?? 0);
+  if (!Number.isFinite(parsedDiscount) || parsedDiscount < 0) {
+    return "Discount must be 0 or greater";
+  }
+  const parsedPaid = Number(amountPaid ?? 0);
+  if (!Number.isFinite(parsedPaid) || parsedPaid < 0) {
+    return "Amount paid must be 0 or greater";
+  }
+  return null;
+}
+
+export function validateInvoicePaymentUpdate(body) {
+  const { paymentStatus, amountPaid } = body ?? {};
+  if (
+    paymentStatus !== undefined &&
+    !INVOICE_PAYMENT_STATUSES.includes(String(paymentStatus).trim())
+  ) {
+    return "Payment status must be Paid, Partial, or Unpaid";
+  }
+  if (amountPaid !== undefined) {
+    const parsed = Number(amountPaid);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      return "Amount paid must be 0 or greater";
+    }
+  }
+  return null;
+}
+
+export function validatePurchase(body) {
+  const { billNumber, supplierName, itemCount, totalAmount, paidAmount, paymentStatus, purchaseDate } =
+    body ?? {};
+
+  if (typeof billNumber !== "string" || billNumber.trim().length < 2 || billNumber.trim().length > 60) {
+    return "Bill number must be between 2 and 60 characters";
+  }
+  if (typeof supplierName !== "string" || supplierName.trim().length < 2 || supplierName.trim().length > 120) {
+    return "Supplier name must be between 2 and 120 characters";
+  }
+  const parsedItems = Number(itemCount ?? 1);
+  if (!Number.isInteger(parsedItems) || parsedItems < 1) {
+    return "Item count must be a whole number of at least 1";
+  }
+  const parsedTotal = Number(totalAmount);
+  if (!Number.isFinite(parsedTotal) || parsedTotal <= 0) {
+    return "Total amount must be greater than 0";
+  }
+  const parsedPaid = Number(paidAmount ?? 0);
+  if (!Number.isFinite(parsedPaid) || parsedPaid < 0 || parsedPaid > parsedTotal) {
+    return "Paid amount must be between 0 and total amount";
+  }
+  if (paymentStatus && !PURCHASE_PAYMENT_STATUSES.includes(String(paymentStatus).trim())) {
+    return "Payment status must be Paid, Partial, or Unpaid";
+  }
+  if (purchaseDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(purchaseDate).trim())) {
+    return "Purchase date must be in YYYY-MM-DD format";
+  }
+  return null;
+}
+
+export function validateStockAdjustment(body) {
+  const stockQty = Number(body?.stockQty);
+  const reorderLevel =
+    body?.reorderLevel !== undefined ? Number(body.reorderLevel) : undefined;
+
+  if (!Number.isInteger(stockQty) || stockQty < 0) {
+    return "Stock quantity must be a whole number (0 or greater)";
+  }
+  if (reorderLevel !== undefined && (!Number.isInteger(reorderLevel) || reorderLevel < 0)) {
+    return "Reorder level must be a whole number (0 or greater)";
+  }
   return null;
 }
