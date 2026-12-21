@@ -43,3 +43,15 @@ build/Release
 .vite/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Uploaded runtime files (preserve folder structure)
+backend/uploads/*
+!backend/uploads/avatars/
+backend/uploads/avatars/*
+!backend/uploads/avatars/.gitkeep
+!backend/uploads/products/
+backend/uploads/products/*
+!backend/uploads/products/.gitkeep
+!backend/uploads/documents/
+backend/uploads/documents/*
+!backend/uploads/documents/.gitkeep
