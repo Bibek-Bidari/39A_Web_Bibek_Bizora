@@ -16,6 +16,10 @@ export function updateProduct(id, data) {
   return api(`/products/${id}`, { method: "PUT", body: data });
 }
 
+export function adjustProductStock(id, data) {
+  return api(`/products/${id}/stock`, { method: "PATCH", body: data });
+}
+
 export function deleteProduct(id) {
   return api(`/products/${id}`, { method: "DELETE" });
 }
