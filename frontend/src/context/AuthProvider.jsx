@@ -50,6 +50,7 @@ export default function AuthProvider({ children }) {
         canEditProducts,
         canDeleteProducts,
         canManageTeam,
+        updateUser: setUser,
         login,
         register,
         logout,

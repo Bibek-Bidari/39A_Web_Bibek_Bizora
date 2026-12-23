@@ -80,6 +80,10 @@ export const PRODUCT_UNIT_OPTIONS = [
 
 export const TEAM_ROLE_OPTIONS = ["accountant", "staff"];
 
+export const PURCHASE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
+export const INVOICE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
+export const INVOICE_STATUS_OPTIONS = ["Completed", "Held"];
+
 export function validateLogin({ identifier, email, password }) {
   const errors = {};
   const raw = (identifier ?? email ?? "").trim();
@@ -326,5 +330,73 @@ export function validateTeamMemberUpdate({ name, phone, role }) {
     errors.role = "Select accountant or staff";
   }
 
+  return errors;
+}
+
+export function validateProfileUpdate({ name, phone }) {
+  const errors = {};
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    errors.name = "Full name must be between 2 and 100 characters";
+  }
+  const digits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (!PHONE_REGEX.test(phone.trim()) || digits.length < 7 || digits.length > 15) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+  return errors;
+}
+
+export function validatePasswordChange({
+  currentPassword,
+  newPassword,
+  confirmPassword,
+}) {
+  const errors = {};
+  if (!currentPassword) {
+    errors.currentPassword = "Current password is required";
+  }
+  if (newPassword.length < 8) {
+    errors.newPassword = "New password must be at least 8 characters";
+  } else if (!PASSWORD_STRENGTH_REGEX.test(newPassword)) {
+    errors.newPassword =
+      "New password must include at least one letter and one number";
+  }
+  if (confirmPassword !== newPassword) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}
+
+export function validatePurchase({
+  billNumber,
+  supplierName,
+  itemCount,
+  totalAmount,
+  paidAmount,
+}) {
+  const errors = {};
+  if (billNumber.trim().length < 2 || billNumber.trim().length > 60) {
+    errors.billNumber = "Bill number must be 2–60 characters";
+  }
+  if (supplierName.trim().length < 2 || supplierName.trim().length > 120) {
+    errors.supplierName = "Supplier name must be 2–120 characters";
+  }
+  const parsedItems = Number(itemCount);
+  if (!Number.isInteger(parsedItems) || parsedItems < 1) {
+    errors.itemCount = "Item count must be at least 1";
+  }
+  const parsedTotal = Number(totalAmount);
+  if (totalAmount === "" || !Number.isFinite(parsedTotal) || parsedTotal <= 0) {
+    errors.totalAmount = "Total amount must be greater than 0";
+  }
+  const parsedPaid = Number(paidAmount === "" ? 0 : paidAmount);
+  if (
+    !Number.isFinite(parsedPaid) ||
+    parsedPaid < 0 ||
+    (Number.isFinite(parsedTotal) && parsedPaid > parsedTotal)
+  ) {
+    errors.paidAmount = "Paid amount must be between 0 and total amount";
+  }
   return errors;
 }
