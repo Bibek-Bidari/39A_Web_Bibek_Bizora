@@ -1,6 +1,8 @@
 import { AppError } from "../utils/appError.js";
 import { findBusinessOverviewByUserId } from "../models/businessModel.js";
 import { getProductSummary } from "../models/productModel.js";
+import { getInvoiceSummary } from "../models/invoiceModel.js";
+import { getPurchaseSummary } from "../models/purchaseModel.js";
 
 const PLATFORM_MODULES = [
   {
@@ -46,11 +48,18 @@ export async function getOverview(req, res) {
     throw new AppError("Business profile not found", 404);
   }
 
-  const productSummary = await getProductSummary(overview.business.business_id);
+  const businessId = overview.business.business_id;
+  const [productSummary, invoiceSummary, purchaseSummary] = await Promise.all([
+    getProductSummary(businessId),
+    getInvoiceSummary(businessId),
+    getPurchaseSummary(businessId),
+  ]);
 
   res.json({
     ...overview,
     productSummary,
+    invoiceSummary,
+    purchaseSummary,
     modules: PLATFORM_MODULES,
   });
 }
