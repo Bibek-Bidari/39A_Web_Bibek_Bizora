@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
+import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import PasswordInput from "../components/ui/PasswordInput";
+import { uploadUrl } from "../utils/urls";
 import {
   createTeamMember,
   deleteTeamMember,
@@ -51,9 +53,19 @@ export default function Team() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [formErrors, setFormErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview && avatarPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
 
   useEffect(() => {
     getTeamMembers()
@@ -82,7 +94,16 @@ export default function Team() {
     });
   }, [members, roleFilter, search]);
 
+  function resetAvatarPicker() {
+    if (avatarPreview && avatarPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarPreview);
+    }
+    setAvatarFile(null);
+    setAvatarPreview("");
+  }
+
   function openCreateForm(defaultRole = "staff") {
+    resetAvatarPicker();
     setEditingMember(null);
     setForm({ ...INITIAL_FORM, role: defaultRole });
     setFormErrors({});
@@ -92,6 +113,7 @@ export default function Team() {
   }
 
   function openEditForm(member) {
+    resetAvatarPicker();
     setEditingMember(member);
     setForm({
       name: member.name,
@@ -100,10 +122,30 @@ export default function Team() {
       password: "",
       role: member.role,
     });
+    if (member.avatar_path) {
+      setAvatarPreview(uploadUrl(member.avatar_path));
+    }
     setFormErrors({});
     setError("");
     setNotice("");
     setShowForm(true);
+  }
+
+  function handleAvatarChange(e) {
+    const chosen = e.target.files?.[0];
+    if (avatarPreview && avatarPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarPreview);
+    }
+    if (!chosen) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      return;
+    }
+    setAvatarFile(chosen);
+    setAvatarPreview(URL.createObjectURL(chosen));
+    if (formErrors.avatar) {
+      setFormErrors((prev) => ({ ...prev, avatar: "" }));
+    }
   }
 
   function handleChange(e) {
@@ -124,35 +166,45 @@ export default function Team() {
       ? validateTeamMemberUpdate(form)
       : validateTeamMember(form);
 
+    if (!editingMember && !avatarFile) {
+      nextErrors.avatar =
+        "Profile picture is mandatory for user accounts (accountant and staff)";
+    } else if (editingMember && !avatarFile && !editingMember.avatar_path) {
+      nextErrors.avatar = "Please upload a profile picture for this user";
+    }
+
     setFormErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    const payload = new FormData();
+    payload.append("name", form.name.trim());
+    payload.append("phone", form.phone.trim());
+    payload.append("role", form.role);
+    if (!editingMember) {
+      payload.append("email", form.email.trim());
+      payload.append("password", form.password);
+    }
+    if (avatarFile) {
+      payload.append("avatar", avatarFile);
+    }
 
     setSubmitting(true);
     try {
       if (editingMember) {
-        const data = await updateTeamMember(editingMember.id, {
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          role: form.role,
-        });
+        const data = await updateTeamMember(editingMember.id, payload);
         setMembers((prev) =>
           prev.map((m) => (m.id === data.member.id ? data.member : m)),
         );
         setNotice(`Updated ${data.member.name} (${data.member.role}).`);
       } else {
-        const data = await createTeamMember({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          password: form.password,
-          role: form.role,
-        });
+        const data = await createTeamMember(payload);
         setMembers((prev) => [...prev, data.member]);
         setNotice(`Added ${data.member.name} as ${data.member.role}.`);
       }
       setShowForm(false);
       setEditingMember(null);
       setForm(INITIAL_FORM);
+      resetAvatarPicker();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -322,6 +374,41 @@ export default function Team() {
               />
             </div>
 
+            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                {avatarPreview ? (
+                  <img
+                    src={avatarPreview}
+                    alt="User avatar preview"
+                    className="h-12 w-12 rounded-full object-cover ring-2 ring-brand-600"
+                  />
+                ) : (
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                    {(form.name || "U")[0]?.toUpperCase()}
+                  </span>
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    User Profile Picture <span className="text-red-500">*</span>
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Mandatory for accountant and staff accounts (JPG, PNG, WebP up to 2 MB).
+                  </p>
+                  {formErrors.avatar && (
+                    <p className="mt-1 text-xs font-semibold text-red-600">
+                      {formErrors.avatar}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleAvatarChange}
+                className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700"
+              />
+            </div>
+
             {!editingMember && (
               <PasswordInput
                 id="team-password"
@@ -419,12 +506,17 @@ export default function Team() {
                   return (
                     <tr key={member.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900">
-                          {member.name}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {member.email} &middot; {member.phone}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <Avatar user={member} size="sm" />
+                          <div>
+                            <p className="font-semibold text-slate-900">
+                              {member.name}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {member.email} &middot; {member.phone}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-4">
                         <span
