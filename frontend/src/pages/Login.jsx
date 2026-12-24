@@ -17,7 +17,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
-  const [infoMessage, setInfoMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -33,7 +32,6 @@ export default function Login() {
     e.preventDefault();
     if (submitting) return;
     setServerError("");
-    setInfoMessage("");
     const nextErrors = validateLogin(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -114,7 +112,11 @@ export default function Login() {
                 Business account created successfully. You can log in now.
               </Alert>
             )}
-            {infoMessage && <Alert type="success">{infoMessage}</Alert>}
+            {location.state?.passwordReset && (
+              <Alert type="success">
+                Password updated successfully. Sign in with your new password.
+              </Alert>
+            )}
             <Alert>{serverError}</Alert>
 
             <div className="flex flex-col gap-1.5">
@@ -227,17 +229,12 @@ export default function Login() {
                 />
                 <span>Remember me</span>
               </label>
-              <button
-                type="button"
-                onClick={() =>
-                  setInfoMessage(
-                    "Contact your business owner or Bizora support (+977-1-4261890) to reset your password.",
-                  )
-                }
+              <Link
+                to="/forgot-password"
                 className="font-medium text-brand-600 hover:underline"
               >
                 Forgot Password?
-              </button>
+              </Link>
             </div>
 
             <Button type="submit" className="mt-1 w-full" disabled={submitting}>
