@@ -7,7 +7,8 @@ import { useAuth } from "../hooks/useAuth";
 import { getBusinessOverview } from "../api/business";
 
 const MODULE_LINKS = {
-  inventory: { to: "/products", label: "Open Inventory" },
+  inventory: { to: "/inventory", label: "Open Inventory" },
+  purchases: { to: "/purchases", label: "Open Purchases" },
   reports: { to: "/reports", label: "Preview Reports" },
 };
 
