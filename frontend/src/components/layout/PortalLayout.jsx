@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
-
-function getInitials(name = "") {
-  return (
-    name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("") || "BZ"
-  );
-}
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -26,15 +16,17 @@ export default function PortalLayout() {
   const navItems = [
     { label: "Dashboard", to: "/dashboard", end: true },
     ...(isOwner ? [{ label: "User Management", to: "/team" }] : []),
+    { label: "Sales Management", to: "/sales" },
+    { label: "Invoices", to: "/invoices" },
+    { label: "Purchase Management", to: "/purchases" },
     { label: "Product Management", to: "/products" },
+    { label: "Inventory", to: "/inventory" },
     { label: "Financial Reports", to: "/reports" },
     { label: "Business / Branches", to: "/business" },
+    { label: "Settings & Profile", to: "/profile" },
   ];
 
   const upcomingModules = [
-    "Sales & POS",
-    "Invoices",
-    "Purchase Management",
     "Supplier Management",
     "Customer Khata",
     "Expense & Accounting",
@@ -114,10 +106,12 @@ export default function PortalLayout() {
 
         <div className="border-t border-slate-800 p-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                {getInitials(user?.name)}
-              </span>
+            <Link
+              to="/profile"
+              onClick={() => setSidebarOpen(false)}
+              className="flex min-w-0 items-center gap-2.5 rounded-lg p-1 hover:bg-slate-800/70"
+            >
+              <Avatar user={user} size="sm" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">
                   {user?.name}
@@ -126,7 +120,7 @@ export default function PortalLayout() {
                   {user?.role}
                 </p>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -173,17 +167,15 @@ export default function PortalLayout() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-                {getInitials(user?.name)}
-              </span>
+            <Link to="/profile" className="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-slate-100">
+              <Avatar user={user} size="sm" />
               <div className="hidden text-right sm:block">
                 <p className="text-xs font-bold text-slate-900">{user?.name}</p>
                 <p className="text-[11px] capitalize text-slate-500">
                   {user?.role} &middot; {user?.branch_name || "Main Branch"}
                 </p>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
 

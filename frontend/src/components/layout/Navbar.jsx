@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
 
 const links = [
@@ -68,20 +69,27 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <>
-              <span className="mr-1 text-sm text-slate-600">
-                Hi, <strong className="font-semibold text-slate-900">{user.name}</strong>
-              </span>
+              <Link to="/profile" className="mr-1 flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-100">
+                <Avatar user={user} size="sm" />
+                <span className="text-sm font-semibold text-slate-900">{user.name}</span>
+              </Link>
               <Button as={Link} to="/dashboard" variant="ghost" className="px-3 text-sm">
                 Dashboard
+              </Button>
+              <Button as={Link} to="/sales" variant="ghost" className="px-3 text-sm">
+                POS
+              </Button>
+              <Button as={Link} to="/invoices" variant="ghost" className="px-3 text-sm">
+                Invoices
+              </Button>
+              <Button as={Link} to="/purchases" variant="ghost" className="px-3 text-sm">
+                Purchases
               </Button>
               <Button as={Link} to="/products" variant="ghost" className="px-3 text-sm">
                 Products
               </Button>
-              <Button as={Link} to="/business" variant="ghost" className="px-3 text-sm">
-                Business
-              </Button>
-              <Button as={Link} to="/reports" variant="ghost" className="px-3 text-sm">
-                Reports
+              <Button as={Link} to="/inventory" variant="ghost" className="px-3 text-sm">
+                Inventory
               </Button>
               {isOwner && (
                 <Button as={Link} to="/team" variant="ghost" className="px-3 text-sm">
@@ -138,9 +146,16 @@ export default function Navbar() {
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
                 <>
-                  <p className="px-3 text-sm text-slate-600">
-                    Signed in as {user.name} ({user.role})
-                  </p>
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-slate-100"
+                  >
+                    <Avatar user={user} size="sm" />
+                    <span className="text-sm text-slate-700">
+                      {user.name} ({user.role})
+                    </span>
+                  </Link>
                   <Button
                     as={Link}
                     to="/dashboard"
@@ -151,27 +166,43 @@ export default function Navbar() {
                   </Button>
                   <Button
                     as={Link}
+                    to="/sales"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Sales &amp; POS
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/invoices"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Invoices
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/purchases"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Purchases
+                  </Button>
+                  <Button
+                    as={Link}
                     to="/products"
                     variant="outline"
                     onClick={closeMenu}
                   >
-                    Products &amp; Stock
+                    Products
                   </Button>
                   <Button
                     as={Link}
-                    to="/business"
+                    to="/inventory"
                     variant="outline"
                     onClick={closeMenu}
                   >
-                    Business Profile
-                  </Button>
-                  <Button
-                    as={Link}
-                    to="/reports"
-                    variant="outline"
-                    onClick={closeMenu}
-                  >
-                    Reports
+                    Inventory
                   </Button>
                   {isOwner && (
                     <Button
