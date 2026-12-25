@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "../ui/Card";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
+import { uploadUrl } from "../../utils/urls";
 import {
   PRODUCT_CATEGORY_OPTIONS,
   PRODUCT_UNIT_OPTIONS,
@@ -27,9 +28,31 @@ export default function ProductForm({
     stockQty: initial?.stock_qty ?? "",
     reorderLevel: initial?.reorder_level ?? "5",
   });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(
+    initial?.image_path ? uploadUrl(initial.image_path) : "",
+  );
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  function handleImageChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (imagePreview && imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -48,18 +71,25 @@ export default function ProductForm({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const payload = new FormData();
+    payload.append("sku", form.sku.trim().toUpperCase());
+    payload.append("name", form.name.trim());
+    payload.append("category", form.category);
+    payload.append("unit", form.unit);
+    payload.append("costPrice", String(form.costPrice === "" ? 0 : form.costPrice));
+    payload.append("sellingPrice", String(form.sellingPrice));
+    payload.append("stockQty", String(form.stockQty));
+    payload.append(
+      "reorderLevel",
+      String(form.reorderLevel === "" ? 5 : form.reorderLevel),
+    );
+    if (imageFile) {
+      payload.append("image", imageFile);
+    }
+
     setSubmitting(true);
     try {
-      await onSubmit({
-        sku: form.sku.trim().toUpperCase(),
-        name: form.name.trim(),
-        category: form.category,
-        unit: form.unit,
-        costPrice: Number(form.costPrice === "" ? 0 : form.costPrice),
-        sellingPrice: Number(form.sellingPrice),
-        stockQty: Number(form.stockQty),
-        reorderLevel: Number(form.reorderLevel === "" ? 5 : form.reorderLevel),
-      });
+      await onSubmit(payload);
     } catch (error) {
       setServerError(error.message);
     } finally {
@@ -167,6 +197,36 @@ export default function ProductForm({
             value={form.reorderLevel}
             onChange={handleChange}
             error={errors.reorderLevel}
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            {imagePreview ? (
+              <img
+                src={imagePreview}
+                alt="Product preview"
+                className="h-14 w-14 rounded-lg border border-slate-200 object-cover"
+              />
+            ) : (
+              <span className="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
+                Img
+              </span>
+            )}
+            <div>
+              <p className="text-sm font-semibold text-slate-800">
+                Product Photo (Optional)
+              </p>
+              <p className="text-xs text-slate-500">
+                JPG, PNG, or WebP up to 5 MB.
+              </p>
+            </div>
+          </div>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleImageChange}
+            className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700"
           />
         </div>
 
