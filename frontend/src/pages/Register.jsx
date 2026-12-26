@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Alert from "../components/ui/Alert";
@@ -88,9 +88,29 @@ export default function Register() {
   });
 
   const [errors, setErrors] = useState({});
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [serverError, setServerError] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
+  function handleAvatarChoose(e) {
+    const chosen = e.target.files?.[0];
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    if (!chosen) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      return;
+    }
+    setAvatarFile(chosen);
+    setAvatarPreview(URL.createObjectURL(chosen));
+  }
 
   function handleChange(e) {
     const { name, type, value, checked } = e.target;
@@ -146,43 +166,51 @@ export default function Register() {
       .filter(Boolean)
       .join(" ");
 
+    const payload = new FormData();
+    payload.append("name", form.name.trim());
+    payload.append("businessName", form.businessName.trim());
+    if (form.tradeName.trim()) payload.append("tradeName", form.tradeName.trim());
+    payload.append("entityStructure", form.entityStructure);
+    payload.append("businessType", form.businessType);
+    if (establishedDate) {
+      payload.append("establishedDate", `${establishedDate} (${form.dateCalendar})`);
+    }
+    payload.append("province", form.province);
+    payload.append("district", form.district);
+    payload.append("municipality", form.municipality.trim());
+    payload.append("taxMode", form.taxMode);
+    payload.append("vatNumber", form.vatNumber.trim());
+    payload.append("fiscalYearStart", form.fiscalYearStart.trim());
+    payload.append("invoicePrefix", form.invoicePrefix.trim());
+    payload.append("startingSequence", String(form.startingSequence || 1));
+    payload.append("branchName", form.branchName.trim());
+    payload.append("branchLocation", `${form.municipality.trim()}, ${form.district}`);
+    payload.append("posRegisterLabel", form.posRegisterLabel.trim());
+    payload.append("currency", form.currency);
+    payload.append("calendarMode", form.calendarMode);
+    payload.append("openingCashDrawer", String(form.openingCashDrawer || 0));
+    payload.append("defaultKhataLimit", String(form.defaultKhataLimit || 0));
+    payload.append("enableFonepay", String(form.enableFonepay));
+    payload.append("enableLowStockAlerts", String(form.enableLowStockAlerts));
+    payload.append("designation", form.designation);
+    if (form.citizenshipNo.trim()) {
+      payload.append("citizenshipNo", form.citizenshipNo.trim());
+    }
+    if (form.alternatePhone.trim()) {
+      payload.append("alternatePhone", form.alternatePhone.trim());
+    }
+    payload.append("email", form.email.trim());
+    payload.append("phone", form.phone.trim());
+    payload.append("password", form.password);
+    payload.append("confirmPassword", form.confirmPassword);
+    payload.append("acceptedTerms", String(form.acceptedTerms));
+    if (avatarFile) {
+      payload.append("avatar", avatarFile);
+    }
+
     setSubmitting(true);
     try {
-      await register({
-        name: form.name.trim(),
-        businessName: form.businessName.trim(),
-        tradeName: form.tradeName.trim() || undefined,
-        entityStructure: form.entityStructure,
-        businessType: form.businessType,
-        establishedDate: establishedDate
-          ? `${establishedDate} (${form.dateCalendar})`
-          : undefined,
-        province: form.province,
-        district: form.district,
-        municipality: form.municipality.trim(),
-        taxMode: form.taxMode,
-        vatNumber: form.vatNumber.trim(),
-        fiscalYearStart: form.fiscalYearStart.trim(),
-        invoicePrefix: form.invoicePrefix.trim(),
-        startingSequence: Number(form.startingSequence || 1),
-        branchName: form.branchName.trim(),
-        branchLocation: `${form.municipality.trim()}, ${form.district}`,
-        posRegisterLabel: form.posRegisterLabel.trim(),
-        currency: form.currency,
-        calendarMode: form.calendarMode,
-        openingCashDrawer: Number(form.openingCashDrawer || 0),
-        defaultKhataLimit: Number(form.defaultKhataLimit || 0),
-        enableFonepay: form.enableFonepay,
-        enableLowStockAlerts: form.enableLowStockAlerts,
-        designation: form.designation,
-        citizenshipNo: form.citizenshipNo.trim() || undefined,
-        alternatePhone: form.alternatePhone.trim() || undefined,
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        password: form.password,
-        confirmPassword: form.confirmPassword,
-        acceptedTerms: form.acceptedTerms,
-      });
+      await register(payload);
       localStorage.removeItem(DRAFT_KEY);
       navigate("/login", { state: { registered: true } });
     } catch (error) {
@@ -547,6 +575,39 @@ export default function Register() {
                       placeholder="9841XXXXXX"
                       value={form.alternatePhone}
                       onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3">
+                      {avatarPreview ? (
+                        <img
+                          src={avatarPreview}
+                          alt="Admin profile preview"
+                          className="h-12 w-12 rounded-full object-cover ring-2 ring-brand-600"
+                        />
+                      ) : (
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                          {(form.name || "OW")[0]?.toUpperCase()}
+                        </span>
+                      )}
+                      <div>
+                        <p className="text-xs font-semibold text-slate-800">
+                          Admin / Owner Profile Picture{" "}
+                          <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                            Optional
+                          </span>
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          JPG, PNG, or WebP up to 2 MB (you can skip this as Admin).
+                        </p>
+                      </div>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleAvatarChoose}
+                      className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700"
                     />
                   </div>
 

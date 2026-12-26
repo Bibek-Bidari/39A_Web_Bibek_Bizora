@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
 import pool from "../config/db.js";
+import { removeUpload } from "../utils/files.js";
 
 const BASE_URL = process.env.API_TEST_URL || "http://localhost:8000/api";
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+X2kAAAAASUVORK5CYII=",
+  "base64",
+);
+
+function buildAvatarFormData(fields) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    form.append(key, String(value));
+  }
+  form.append("avatar", new Blob([TINY_PNG], { type: "image/png" }), "avatar.png");
+  return form;
+}
 
 function extractCookie(response) {
   const setCookie = response.headers.get("set-cookie");
@@ -10,14 +24,17 @@ function extractCookie(response) {
 }
 
 async function request(path, { method = "GET", body, cookie = "" } = {}) {
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
   if (cookie) headers.Cookie = cookie;
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
   });
 
   const data = await response.json().catch(() => null);
@@ -109,26 +126,26 @@ async function run() {
     const addAcc = await request("/team", {
       method: "POST",
       cookie: ownerCookie,
-      body: {
+      body: buildAvatarFormData({
         name: "Test Accountant",
         email: accountantEmail,
         phone: "9800000002",
         password,
         role: "accountant",
-      },
+      }),
     });
     assert.equal(addAcc.status, 201);
 
     const addStaff = await request("/team", {
       method: "POST",
       cookie: ownerCookie,
-      body: {
+      body: buildAvatarFormData({
         name: "Test Staff",
         email: staffEmail,
         phone: "9800000003",
         password,
         role: "staff",
-      },
+      }),
     });
     assert.equal(addStaff.status, 201);
 
@@ -320,6 +337,13 @@ async function run() {
     console.log("ALL SPRINT 4 E2E CHECKS PASSED.");
   } finally {
     if (businessId) {
+      const files = await pool.query(
+        "SELECT avatar_path FROM users WHERE business_id = $1 AND avatar_path IS NOT NULL",
+        [businessId],
+      );
+      for (const row of files.rows) {
+        await removeUpload(row.avatar_path);
+      }
       await pool.query("DELETE FROM businesses WHERE id = $1", [businessId]);
     }
     await pool.end();

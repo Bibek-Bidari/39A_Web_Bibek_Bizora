@@ -24,6 +24,11 @@ export async function createProductsTable() {
   `);
 
   await pool.query(`
+    ALTER TABLE products
+      ADD COLUMN IF NOT EXISTS image_path TEXT
+  `);
+
+  await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS products_business_sku_unique
     ON products (business_id, LOWER(sku))
   `);
@@ -41,6 +46,7 @@ const PRODUCT_SELECT = `
   p.selling_price::float8 AS selling_price,
   p.stock_qty,
   p.reorder_level,
+  p.image_path,
   p.created_by,
   p.created_at,
   p.updated_at,
@@ -96,14 +102,15 @@ export async function createProduct({
   sellingPrice,
   stockQty,
   reorderLevel,
+  imagePath,
   createdBy,
 }) {
   const result = await pool.query(
     `INSERT INTO products (
        business_id, branch_id, sku, name, category, unit,
-       cost_price, selling_price, stock_qty, reorder_level, created_by
+       cost_price, selling_price, stock_qty, reorder_level, image_path, created_by
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING id`,
     [
       businessId,
@@ -116,6 +123,7 @@ export async function createProduct({
       sellingPrice,
       stockQty,
       reorderLevel,
+      imagePath ?? null,
       createdBy ?? null,
     ],
   );
@@ -125,7 +133,17 @@ export async function createProduct({
 export async function updateProduct(
   id,
   businessId,
-  { sku, name, category, unit, costPrice, sellingPrice, stockQty, reorderLevel },
+  {
+    sku,
+    name,
+    category,
+    unit,
+    costPrice,
+    sellingPrice,
+    stockQty,
+    reorderLevel,
+    imagePath,
+  },
 ) {
   const result = await pool.query(
     `UPDATE products
@@ -137,8 +155,9 @@ export async function updateProduct(
          selling_price = $6,
          stock_qty = $7,
          reorder_level = $8,
+         image_path = COALESCE($9, image_path),
          updated_at = NOW()
-     WHERE id = $9 AND business_id = $10
+     WHERE id = $10 AND business_id = $11
      RETURNING id`,
     [
       sku,
@@ -149,9 +168,26 @@ export async function updateProduct(
       sellingPrice,
       stockQty,
       reorderLevel,
+      imagePath ?? null,
       id,
       businessId,
     ],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findProductById(result.rows[0].id, businessId);
+}
+
+export async function adjustProductStock(id, businessId, { stockQty, reorderLevel }) {
+  const result = await pool.query(
+    `UPDATE products
+     SET stock_qty = $1,
+         reorder_level = COALESCE($2, reorder_level),
+         updated_at = NOW()
+     WHERE id = $3 AND business_id = $4
+     RETURNING id`,
+    [stockQty, reorderLevel ?? null, id, businessId],
   );
   if (result.rowCount === 0) {
     return null;
@@ -163,7 +199,7 @@ export async function deleteProduct(id, businessId) {
   const result = await pool.query(
     `DELETE FROM products
      WHERE id = $1 AND business_id = $2
-     RETURNING id, sku, name, category`,
+     RETURNING id, sku, name, category, image_path`,
     [id, businessId],
   );
   return result.rows[0];
@@ -173,7 +209,8 @@ export async function getProductSummary(businessId) {
   const result = await pool.query(
     `SELECT
        COUNT(*)::int AS total_products,
-       COUNT(*) FILTER (WHERE stock_qty <= reorder_level)::int AS low_stock_count,
+       COUNT(*) FILTER (WHERE stock_qty > 0 AND stock_qty <= reorder_level)::int AS low_stock_count,
+       COUNT(*) FILTER (WHERE stock_qty = 0)::int AS out_of_stock_count,
        COALESCE(SUM(stock_qty), 0)::int AS total_units,
        COALESCE(SUM(stock_qty * cost_price), 0)::float8 AS inventory_value
      FROM products

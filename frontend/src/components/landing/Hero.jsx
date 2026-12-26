@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Container from "../layout/Container";
 import Button from "../ui/Button";
+import heroImage from "../../assets/hero-storefront.jpg";
 
 const businessTypes = [
   "Retail Shops",
@@ -62,7 +63,15 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="space-y-4 lg:col-span-5">
+            <img
+              src={heroImage}
+              alt="Shop owner managing inventory and billing on Bizora"
+              width="1200"
+              height="750"
+              fetchPriority="high"
+              className="aspect-16/10 w-full rounded-2xl border border-slate-200 object-cover shadow-md"
+            />
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>

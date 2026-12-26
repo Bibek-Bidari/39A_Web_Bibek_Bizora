@@ -1,0 +1,957 @@
+{
+  "info": {
+    "_postman_id": "b7c5e3c1-7c28-4d6f-9c8b-20f0a0000001",
+    "name": "Bizora Sprint 5 API Collection",
+    "description": "Complete Sprint 5 verification suite covering Auth (optional admin avatar, forgot/reset password), Profile & Role-based Avatar Rules, Team (mandatory user avatar), Products & Inventory stock adjustment, Sales/POS & Invoices CRUD, Purchases CRUD + supplier bill upload/download, and RBAC/validation checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health & Auth (Owner Optional Avatar)",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Server status OK', () => pm.expect(pm.response.json().status).to.eql('OK'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Register Owner Without Avatar (Optional)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created or 409 Existing', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Bibek Admin", "type": "text" },
+                { "key": "businessName", "value": "Bizora Retail Mart", "type": "text" },
+                { "key": "businessType", "value": "Retail Shop", "type": "text" },
+                { "key": "email", "value": "{{ownerEmail}}", "type": "text" },
+                { "key": "phone", "value": "9801112233", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" },
+                { "key": "acceptedTerms", "value": "true", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('User role is owner', () => pm.expect(pm.response.json().user.role).to.eql('owner'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{ownerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Owner profile returned', () => pm.expect(pm.response.json().user.email).to.eql(pm.environment.get('ownerEmail')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Forgot Password (Generate Reset Code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.resetCode) pm.environment.set('resetCode', body.resetCode);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{ownerEmail}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Password With Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{ownerEmail}}\",\n  \"code\": \"{{resetCode}}\",\n  \"newPassword\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Team CRUD & Mandatory User Avatar",
+      "item": [
+        {
+          "name": "Add Staff Without Avatar (Rejected 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Missing mandatory user avatar rejected with 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/team",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sita Staff", "type": "text" },
+                { "key": "email", "value": "{{staffEmail}}", "type": "text" },
+                { "key": "phone", "value": "9802223344", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" },
+                { "key": "role", "value": "staff", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Staff With Avatar (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test('Avatar saved', () => pm.expect(data.member.avatar_path).to.be.a('string'));",
+                  "pm.environment.set('staffId', String(data.member.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/team",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sita Staff", "type": "text" },
+                { "key": "email", "value": "{{staffEmail}}", "type": "text" },
+                { "key": "phone", "value": "9802223344", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" },
+                { "key": "role", "value": "staff", "type": "text" },
+                { "key": "avatar", "src": "{{avatarSamplePath}}", "type": "file" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Team Members",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Members array returned', () => pm.expect(pm.response.json().members).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/team"
+          }
+        },
+        {
+          "name": "Update Team Member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Name updated', () => pm.expect(pm.response.json().member.name).to.eql('Sita Cashier'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/team/{{staffId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sita Cashier", "type": "text" },
+                { "key": "phone", "value": "9802223344", "type": "text" },
+                { "key": "role", "value": "staff", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Profile & Role-Based Avatar Rules",
+      "item": [
+        {
+          "name": "Owner Upload Avatar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Owner avatar saved', () => pm.expect(pm.response.json().user.avatar_path).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/profile/avatar",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "avatar", "src": "{{avatarSamplePath}}", "type": "file" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Owner Remove Avatar (Optional for Admin -> 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Owner can remove optional avatar', () => pm.response.to.have.status(200));",
+                  "pm.test('Avatar is null', () => pm.expect(pm.response.json().user.avatar_path).to.eql(null));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/profile/avatar"
+          }
+        },
+        {
+          "name": "Login As Staff User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Role is staff', () => pm.expect(pm.response.json().user.role).to.eql('staff'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Staff Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Mandatory avatar present', () => pm.expect(pm.response.json().user.avatar_path).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/profile"
+          }
+        },
+        {
+          "name": "Update Staff Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Designation updated', () => pm.expect(pm.response.json().user.designation).to.eql('Senior Counter Cashier'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/profile",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sita Cashier\",\n  \"phone\": \"9802223344\",\n  \"designation\": \"Senior Counter Cashier\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Staff Delete Avatar (Blocked 400 - Mandatory)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Normal user cannot delete mandatory avatar', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/profile/avatar"
+          }
+        },
+        {
+          "name": "Staff Adjust Inventory Stock (RBAC 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Staff denied inventory adjustment', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/products/1/stock",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQty\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "Staff Change Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/profile/password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Re-Login As Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{ownerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Products & Inventory Stock Control",
+      "item": [
+        {
+          "name": "Create Product With Image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().product;",
+                  "pm.test('Product image saved', () => pm.expect(p.image_path).to.be.a('string'));",
+                  "pm.environment.set('productId', String(p.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "sku", "value": "PM-RIC-001", "type": "text" },
+                { "key": "name", "value": "Jeera Masino Rice 25kg", "type": "text" },
+                { "key": "category", "value": "Groceries", "type": "text" },
+                { "key": "unit", "value": "kg", "type": "text" },
+                { "key": "costPrice", "value": "2400", "type": "text" },
+                { "key": "sellingPrice", "value": "2650", "type": "text" },
+                { "key": "stockQty", "value": "20", "type": "text" },
+                { "key": "reorderLevel", "value": "5", "type": "text" },
+                { "key": "image", "src": "{{avatarSamplePath}}", "type": "file" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Adjust Inventory Stock & Reorder Level",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Stock updated to 25', () => pm.expect(Number(pm.response.json().product.stock_qty)).to.eql(25));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/products/{{productId}}/stock",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQty\": 25,\n  \"reorderLevel\": 6\n}"
+            }
+          }
+        },
+        {
+          "name": "List Products & Inventory Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Summary has out_of_stock_count', () => pm.expect(pm.response.json().summary).to.have.property('out_of_stock_count'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Sales POS & Invoices CRUD",
+      "item": [
+        {
+          "name": "Create Completed POS Invoice (Deducts Stock)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const inv = pm.response.json().invoice;",
+                  "pm.test('Payment status Partial', () => pm.expect(inv.payment_status).to.eql('Partial'));",
+                  "pm.environment.set('invoiceId', String(inv.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ramesh Traders\",\n  \"customerPhone\": \"9841000001\",\n  \"customerAddress\": \"Kalimati, Kathmandu\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Completed\",\n  \"discount\": 50,\n  \"amountPaid\": 2000,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"kg\",\n      \"qty\": 2,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Held Invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('heldInvoiceId', String(pm.response.json().invoice.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Walk-In Hold\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Held\",\n  \"discount\": 0,\n  \"amountPaid\": 0,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"kg\",\n      \"qty\": 1,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Invoices & Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Summary present', () => pm.expect(pm.response.json().summary).to.have.property('total_invoices'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/invoices"
+          }
+        },
+        {
+          "name": "Get Invoice Detail With Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Items loaded', () => pm.expect(pm.response.json().invoice.items.length).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}"
+          }
+        },
+        {
+          "name": "Mark Invoice Payment Paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Payment status is Paid', () => pm.expect(pm.response.json().invoice.payment_status).to.eql('Paid'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/payment",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentStatus\": \"Paid\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Request Invoice Modification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Note saved', () => pm.expect(pm.response.json().invoice.modification_note).to.include('GST'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/modification-request",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Customer asked to include GST/PAN number on bill\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Record Invoice Reprint",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Reprint incremented', () => pm.expect(pm.response.json().invoice.reprint_count).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/reprint"
+          }
+        },
+        {
+          "name": "Delete Held Invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/invoices/{{heldInvoiceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Purchases CRUD & Bill Upload",
+      "item": [
+        {
+          "name": "Create Purchase With PDF Supplier Bill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().purchase;",
+                  "pm.test('Has uploaded bill', () => pm.expect(p.has_bill).to.eql(true));",
+                  "pm.environment.set('purchaseId', String(p.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/purchases",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "billNumber", "value": "PB-PM-2026-01", "type": "text" },
+                { "key": "supplierName", "value": "Himalayan Agro Supply", "type": "text" },
+                { "key": "itemCount", "value": "12", "type": "text" },
+                { "key": "totalAmount", "value": "24000", "type": "text" },
+                { "key": "paidAmount", "value": "10000", "type": "text" },
+                { "key": "paymentStatus", "value": "Partial", "type": "text" },
+                { "key": "purchaseDate", "value": "2026-04-01", "type": "text" },
+                { "key": "billFile", "src": "{{billSamplePath}}", "type": "file" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Purchases & Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Summary present', () => pm.expect(pm.response.json().summary).to.have.property('total_spend'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/purchases"
+          }
+        },
+        {
+          "name": "Download Uploaded Purchase Bill (Authenticated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('PDF returned', () => pm.expect(pm.response.text()).to.include('%PDF'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/purchases/{{purchaseId}}/bill"
+          }
+        },
+        {
+          "name": "Update Purchase Payment Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated to Paid', () => pm.expect(pm.response.json().purchase.payment_status).to.eql('Paid'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/purchases/{{purchaseId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "billNumber", "value": "PB-PM-2026-01", "type": "text" },
+                { "key": "supplierName", "value": "Himalayan Agro Supply", "type": "text" },
+                { "key": "itemCount", "value": "12", "type": "text" },
+                { "key": "totalAmount", "value": "24000", "type": "text" },
+                { "key": "paidAmount", "value": "24000", "type": "text" },
+                { "key": "paymentStatus", "value": "Paid", "type": "text" },
+                { "key": "purchaseDate", "value": "2026-04-01", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove Uploaded Purchase Bill Attachment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('has_bill is false', () => pm.expect(pm.response.json().purchase.has_bill).to.eql(false));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/purchases/{{purchaseId}}/bill"
+          }
+        },
+        {
+          "name": "Delete Purchase Bill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/purchases/{{purchaseId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Overview & Test Cleanup",
+      "item": [
+        {
+          "name": "Get Business Overview With Sprint 5 Summaries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Includes invoiceSummary & purchaseSummary', () => {",
+                  "  pm.expect(data).to.have.property('invoiceSummary');",
+                  "  pm.expect(data).to.have.property('purchaseSummary');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/business/overview"
+          }
+        },
+        {
+          "name": "Cleanup - Delete Completed Invoice (Owner Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}"
+          }
+        },
+        {
+          "name": "Cleanup - Delete Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Cleanup - Delete Staff Member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/team/{{staffId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

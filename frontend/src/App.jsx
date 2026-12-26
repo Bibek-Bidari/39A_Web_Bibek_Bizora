@@ -1,20 +1,28 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { api } from "./api/client";
 import Layout from "./components/layout/Layout";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
-import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Terms from "./pages/Terms";
-import Dashboard from "./pages/Dashboard";
-import Products from "./pages/Products";
-import Team from "./pages/Team";
-import BusinessProfile from "./pages/BusinessProfile";
-import Reports from "./pages/Reports";
+import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
+
+const Home = lazy(() => import("./pages/Home"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const SalesPOS = lazy(() => import("./pages/SalesPOS"));
+const Invoices = lazy(() => import("./pages/Invoices"));
+const InvoiceDetail = lazy(() => import("./pages/InvoiceDetail"));
+const Purchases = lazy(() => import("./pages/Purchases"));
+const Products = lazy(() => import("./pages/Products"));
+const Inventory = lazy(() => import("./pages/Inventory"));
+const Team = lazy(() => import("./pages/Team"));
+const BusinessProfile = lazy(() => import("./pages/BusinessProfile"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Profile = lazy(() => import("./pages/Profile"));
 
 export default function App() {
   useEffect(() => {
@@ -22,28 +30,41 @@ export default function App() {
   }, []);
 
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/terms" element={<Terms />} />
+    <Suspense
+      fallback={
+        <p className="p-10 text-center text-slate-600">Loading Page...</p>
+      }
+    >
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/terms" element={<Terms />} />
 
-        <Route element={<GuestRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/business" element={<BusinessProfile />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route element={<RoleRoute roles={["owner"]} />}>
-            <Route path="/team" element={<Team />} />
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
           </Route>
-        </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/sales" element={<SalesPOS />} />
+            <Route path="/invoices" element={<Invoices />} />
+            <Route path="/invoices/:id" element={<InvoiceDetail />} />
+            <Route path="/purchases" element={<Purchases />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/business" element={<BusinessProfile />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route element={<RoleRoute roles={["owner"]} />}>
+              <Route path="/team" element={<Team />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }

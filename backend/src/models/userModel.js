@@ -24,6 +24,9 @@ export async function createUsersTable() {
       ADD COLUMN IF NOT EXISTS designation VARCHAR(80) DEFAULT 'Proprietor / Owner',
       ADD COLUMN IF NOT EXISTS citizenship_no VARCHAR(60),
       ADD COLUMN IF NOT EXISTS alternate_phone VARCHAR(30),
+      ADD COLUMN IF NOT EXISTS avatar_path TEXT,
+      ADD COLUMN IF NOT EXISTS reset_code VARCHAR(12),
+      ADD COLUMN IF NOT EXISTS reset_expires_at TIMESTAMP,
       ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE
   `);
 }
@@ -35,6 +38,8 @@ const USER_SELECT = `
   u.phone,
   u.role,
   u.designation,
+  u.alternate_phone,
+  u.avatar_path,
   u.is_active,
   u.business_id,
   u.branch_id,
@@ -125,6 +130,7 @@ export async function createOwnerWithBusiness({
   designation,
   citizenshipNo,
   alternatePhone,
+  avatarPath,
   email,
   phone,
   passwordHash,
@@ -193,10 +199,10 @@ export async function createOwnerWithBusiness({
     const userResult = await client.query(
       `INSERT INTO users (
          business_id, branch_id, name, email, phone, password_hash, role,
-         designation, citizenship_no, alternate_phone, is_active
+         designation, citizenship_no, alternate_phone, avatar_path, is_active
        )
-       VALUES ($1, $2, $3, $4, $5, $6, 'owner', $7, $8, $9, TRUE)
-       RETURNING id, name, email, phone, role, designation, is_active, business_id, branch_id, created_at`,
+       VALUES ($1, $2, $3, $4, $5, $6, 'owner', $7, $8, $9, $10, TRUE)
+       RETURNING id, name, email, phone, role, designation, alternate_phone, avatar_path, is_active, business_id, branch_id, created_at`,
       [
         business.id,
         branch.id,
@@ -207,6 +213,7 @@ export async function createOwnerWithBusiness({
         designation?.trim() || "Proprietor / Owner",
         citizenshipNo?.trim() || null,
         alternatePhone?.trim() || null,
+        avatarPath || null,
       ],
     );
 
@@ -262,12 +269,22 @@ export async function createTeamMember({
   phone,
   passwordHash,
   role,
+  avatarPath,
 }) {
   const result = await pool.query(
-    `INSERT INTO users (business_id, branch_id, name, email, phone, password_hash, role)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `INSERT INTO users (business_id, branch_id, name, email, phone, password_hash, role, avatar_path)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING id`,
-    [businessId, branchId ?? null, name, email, phone, passwordHash, role],
+    [
+      businessId,
+      branchId ?? null,
+      name,
+      email,
+      phone,
+      passwordHash,
+      role,
+      avatarPath || null,
+    ],
   );
   return findById(result.rows[0].id);
 }
@@ -292,18 +309,87 @@ export async function updateTeamMember({
   name,
   phone,
   role,
+  avatarPath,
 }) {
   const result = await pool.query(
     `UPDATE users
-     SET name = $1, phone = $2, role = $3
-     WHERE id = $4 AND business_id = $5
+     SET name = $1,
+         phone = $2,
+         role = $3,
+         avatar_path = COALESCE($4, avatar_path)
+     WHERE id = $5 AND business_id = $6
      RETURNING id`,
-    [name, phone, role, userId, businessId],
+    [name, phone, role, avatarPath ?? null, userId, businessId],
   );
   if (result.rowCount === 0) {
     return null;
   }
   return findById(result.rows[0].id);
+}
+
+export async function setAvatar(userId, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING id`,
+    [avatarPath, userId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findById(result.rows[0].id);
+}
+
+export async function updateUserProfile({
+  userId,
+  name,
+  phone,
+  designation,
+  alternatePhone,
+}) {
+  const result = await pool.query(
+    `UPDATE users
+     SET name = $1, phone = $2, designation = $3, alternate_phone = $4
+     WHERE id = $5
+     RETURNING id`,
+    [name, phone, designation || null, alternatePhone || null, userId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return findById(result.rows[0].id);
+}
+
+export async function findPasswordHashById(userId) {
+  const result = await pool.query(
+    `SELECT id, password_hash FROM users WHERE id = $1`,
+    [userId],
+  );
+  return result.rows[0];
+}
+
+export async function updateUserPassword(userId, passwordHash) {
+  await pool.query(
+    `UPDATE users
+     SET password_hash = $1, reset_code = NULL, reset_expires_at = NULL
+     WHERE id = $2`,
+    [passwordHash, userId],
+  );
+}
+
+export async function saveResetCode(userId, code, expiresAt) {
+  await pool.query(
+    `UPDATE users SET reset_code = $1, reset_expires_at = $2 WHERE id = $3`,
+    [code, expiresAt, userId],
+  );
+}
+
+export async function findUserResetInfo(identifier) {
+  const user = await findByEmailOrPhone(identifier);
+  if (!user) return undefined;
+  const result = await pool.query(
+    `SELECT id, email, reset_code, reset_expires_at FROM users WHERE id = $1`,
+    [user.id],
+  );
+  return result.rows[0];
 }
 
 export async function updateUserActiveStatus({
@@ -328,7 +414,7 @@ export async function deleteTeamMember(userId, businessId) {
   const result = await pool.query(
     `DELETE FROM users
      WHERE id = $1 AND business_id = $2
-     RETURNING id, name, email, role`,
+     RETURNING id, name, email, role, avatar_path`,
     [userId, businessId],
   );
   return result.rows[0];

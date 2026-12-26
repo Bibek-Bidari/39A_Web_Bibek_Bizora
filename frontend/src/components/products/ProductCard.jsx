@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import { uploadUrl } from "../../utils/urls";
 
 export default function ProductCard({
   product,
@@ -41,6 +42,16 @@ export default function ProductCard({
             {isLowStock ? "Low stock" : "In stock"}
           </span>
         </div>
+
+        {product.image_path && (
+          <img
+            src={uploadUrl(product.image_path)}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className="mt-3 h-36 w-full rounded-xl border border-slate-200 object-cover"
+          />
+        )}
 
         <h3 className="mt-3 text-lg font-bold text-slate-900">{product.name}</h3>
         <p className="text-xs font-medium text-brand-700">
