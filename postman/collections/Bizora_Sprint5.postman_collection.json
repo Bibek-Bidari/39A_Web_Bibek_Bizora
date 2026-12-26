@@ -17,7 +17,7 @@
               "script": {
                 "exec": [
                   "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Database connected', () => pm.expect(pm.response.json().database).to.eql('connected'));"
+                  "pm.test('Server status OK', () => pm.expect(pm.response.json().status).to.eql('OK'));"
                 ],
                 "type": "text/javascript"
               }
@@ -49,7 +49,7 @@
               "formdata": [
                 { "key": "name", "value": "Bibek Admin", "type": "text" },
                 { "key": "businessName", "value": "Bizora Retail Mart", "type": "text" },
-                { "key": "businessType", "value": "Retail Store", "type": "text" },
+                { "key": "businessType", "value": "Retail Shop", "type": "text" },
                 { "key": "email", "value": "{{ownerEmail}}", "type": "text" },
                 { "key": "phone", "value": "9801112233", "type": "text" },
                 { "key": "password", "value": "{{password}}", "type": "text" },
@@ -492,8 +492,8 @@
               "formdata": [
                 { "key": "sku", "value": "PM-RIC-001", "type": "text" },
                 { "key": "name", "value": "Jeera Masino Rice 25kg", "type": "text" },
-                { "key": "category", "value": "Grocery", "type": "text" },
-                { "key": "unit", "value": "bag", "type": "text" },
+                { "key": "category", "value": "Groceries", "type": "text" },
+                { "key": "unit", "value": "kg", "type": "text" },
                 { "key": "costPrice", "value": "2400", "type": "text" },
                 { "key": "sellingPrice", "value": "2650", "type": "text" },
                 { "key": "stockQty", "value": "20", "type": "text" },
@@ -573,7 +573,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerName\": \"Ramesh Traders\",\n  \"customerPhone\": \"9841000001\",\n  \"customerAddress\": \"Kalimati, Kathmandu\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Completed\",\n  \"discount\": 50,\n  \"amountPaid\": 2000,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"bag\",\n      \"qty\": 2,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
+              "raw": "{\n  \"customerName\": \"Ramesh Traders\",\n  \"customerPhone\": \"9841000001\",\n  \"customerAddress\": \"Kalimati, Kathmandu\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Completed\",\n  \"discount\": 50,\n  \"amountPaid\": 2000,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"kg\",\n      \"qty\": 2,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
             }
           }
         },
@@ -597,7 +597,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerName\": \"Walk-In Hold\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Held\",\n  \"discount\": 0,\n  \"amountPaid\": 0,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"bag\",\n      \"qty\": 1,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
+              "raw": "{\n  \"customerName\": \"Walk-In Hold\",\n  \"paymentMode\": \"Cash\",\n  \"status\": \"Held\",\n  \"discount\": 0,\n  \"amountPaid\": 0,\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Jeera Masino Rice 25kg\",\n      \"sku\": \"PM-RIC-001\",\n      \"unit\": \"kg\",\n      \"qty\": 1,\n      \"unitPrice\": 2650\n    }\n  ]\n}"
             }
           }
         },

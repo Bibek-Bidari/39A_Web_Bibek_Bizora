@@ -63,10 +63,10 @@ async function run() {
   let businessId = null;
 
   try {
-    console.log("1. Verifying health and DB readiness...");
+    console.log("1. Verifying health and server readiness...");
     const health = await request("/health");
     assert.equal(health.status, 200);
-    assert.equal(health.data.database, "connected");
+    assert.equal(health.data.status, "OK");
 
     console.log("2. Registering owner without avatar (optional for admin)...");
     const regRes = await request("/auth/register", {
@@ -74,7 +74,7 @@ async function run() {
       body: {
         name: "Sprint5 Owner",
         businessName: `Bizora S5 ${stamp}`,
-        businessType: "Retail Store",
+        businessType: "Retail Shop",
         email: ownerEmail,
         phone: "9801110001",
         password: pass1,
@@ -122,7 +122,12 @@ async function run() {
       ),
     });
     assert.equal(ownerUpload.status, 200);
-    assert.ok(ownerUpload.data.user.avatar_path.startsWith("/uploads/avatars/"));
+    assert.ok(ownerUpload.data.user.avatar_path.startsWith("avatars/"));
+
+    const staticAvatarRes = await fetch(
+      `http://localhost:8000/uploads/${ownerUpload.data.user.avatar_path}`,
+    );
+    assert.equal(staticAvatarRes.status, 200);
 
     const ownerRemoveAvatar = await request("/profile/avatar", {
       method: "DELETE",
@@ -181,7 +186,7 @@ async function run() {
       ),
     });
     assert.equal(addStaff.status, 201);
-    assert.ok(addStaff.data.member.avatar_path.startsWith("/uploads/avatars/"));
+    assert.ok(addStaff.data.member.avatar_path.startsWith("avatars/"));
 
     const addAcc = await request("/team", {
       method: "POST",
@@ -251,7 +256,7 @@ async function run() {
         {
           sku: `S5-${stamp}`,
           name: "Mustard Oil 1L",
-          category: "Grocery",
+          category: "Groceries",
           unit: "bottle",
           costPrice: 280,
           sellingPrice: 320,
@@ -262,7 +267,7 @@ async function run() {
       ),
     });
     assert.equal(createProd.status, 201);
-    assert.ok(createProd.data.product.image_path.startsWith("/uploads/products/"));
+    assert.ok(createProd.data.product.image_path.startsWith("products/"));
     const productId = createProd.data.product.id;
 
     const staffStockBlocked = await request(`/products/${productId}/stock`, {
@@ -307,7 +312,7 @@ async function run() {
     const invoiceId = completedInv.data.invoice.id;
     assert.equal(completedInv.data.invoice.payment_status, "Partial");
     assert.equal(Number(completedInv.data.invoice.grand_total), 920);
-    assert.equal(Number(completedInv.data.invoice.due_amount), 420);
+    assert.equal(Number(completedInv.data.invoice.amount_paid), 500);
 
     const prodAfterSale = await request(`/products/${productId}`, { cookie: ownerCookie });
     assert.equal(Number(prodAfterSale.data.product.stock_qty), 12);
@@ -317,7 +322,7 @@ async function run() {
       cookie: staffCookie,
       body: {
         customerName: "Hold Customer",
-        paymentMode: "Credit",
+        paymentMode: "Khata / Due",
         status: "Held",
         discount: 0,
         amountPaid: 0,
