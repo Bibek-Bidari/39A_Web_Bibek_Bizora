@@ -400,3 +400,73 @@ export function validatePurchase({
   }
   return errors;
 }
+
+export function validateForgot({ email }) {
+  const errors = {};
+  if (!email.trim()) {
+    errors.email = "Email is required";
+  } else if (!EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+  return errors;
+}
+
+export function validateReset({ password, confirmPassword }) {
+  const errors = {};
+  if (password.length < 8) {
+    errors.password = "Password must be at least 8 characters";
+  } else if (password.length > 72) {
+    errors.password = "Password must be at most 72 characters";
+  } else if (!PASSWORD_STRENGTH_REGEX.test(password)) {
+    errors.password =
+      "Password must include at least one letter and one number";
+  }
+  if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}
+
+export function validateSupplier({
+  name,
+  phone,
+  email,
+  vatPanNumber,
+  openingBalance,
+}) {
+  const errors = {};
+  if (!name.trim() || name.trim().length < 2 || name.trim().length > 120) {
+    errors.name = "Supplier name must be 2–120 characters";
+  }
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (
+    !PHONE_REGEX.test(phone.trim()) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+
+  if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+
+  if (vatPanNumber.trim()) {
+    const panDigits = vatPanNumber.replace(/\D/g, "");
+    if (panDigits.length !== 9) {
+      errors.vatPanNumber = "PAN / VAT number must be 9 digits";
+    }
+  }
+
+  if (openingBalance !== "") {
+    const parsed = Number(openingBalance);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      errors.openingBalance = "Opening balance must be 0 or greater";
+    }
+  }
+
+  return errors;
+}
