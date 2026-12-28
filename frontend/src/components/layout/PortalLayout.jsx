@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import Avatar from "../ui/Avatar";
+import bizoraLogo from "../../assets/bizora-logo-dark.png";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function PortalLayout() {
@@ -47,18 +48,15 @@ export default function PortalLayout() {
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-base font-extrabold text-white">
-              B
-            </span>
-            <div>
-              <p className="text-sm font-bold tracking-wide text-white">
-                BIZORA
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                {user?.role || "business"} portal
-              </p>
-            </div>
+          <Link to="/" className="flex flex-col">
+            <img
+              src={bizoraLogo}
+              alt="Bizora"
+              className="h-8 w-auto object-contain object-left"
+            />
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              {user?.role || "business"} portal
+            </p>
           </Link>
           <button
             type="button"
