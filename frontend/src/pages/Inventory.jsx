@@ -251,12 +251,12 @@ export default function Inventory() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`text-xs font-semibold ${
                             status === "Out of stock"
-                              ? "bg-red-50 text-red-700"
+                              ? "text-red-700"
                               : status === "Low stock"
-                                ? "bg-amber-50 text-amber-700"
-                                : "bg-emerald-50 text-emerald-700"
+                                ? "text-amber-700"
+                                : "text-emerald-700"
                           }`}
                         >
                           {status}

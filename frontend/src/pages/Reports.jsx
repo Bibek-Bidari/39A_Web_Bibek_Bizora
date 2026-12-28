@@ -64,14 +64,9 @@ export default function Reports() {
         {REPORT_TEMPLATES.map((report) => (
           <Card key={report.title} className="flex flex-col justify-between">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-brand-700">
-                  {report.scope}
-                </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  {report.status}
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-brand-700">
+                {report.scope}
+              </span>
               <h2 className="mt-2 text-lg font-bold text-slate-900">
                 {report.title}
               </h2>

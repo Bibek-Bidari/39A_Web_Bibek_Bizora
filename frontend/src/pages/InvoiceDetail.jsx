@@ -118,12 +118,12 @@ export default function InvoiceDetail() {
             {invoice.invoice_number}
           </span>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`text-xs font-semibold ${
               invoice.payment_status === "Paid"
-                ? "bg-emerald-50 text-emerald-700"
+                ? "text-emerald-700"
                 : invoice.payment_status === "Partial"
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-red-50 text-red-700"
+                  ? "text-amber-700"
+                  : "text-red-700"
             }`}
           >
             {invoice.payment_status}
@@ -212,11 +212,11 @@ export default function InvoiceDetail() {
                 <p className="text-xs text-slate-500">
                   {new Date(invoice.created_at).toLocaleDateString()}
                 </p>
-                <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <p className="mt-1 text-xs font-semibold text-slate-600">
                   {invoice.reprint_count === 0
                     ? "Original Copy"
                     : `Copy #${invoice.reprint_count}`}
-                </span>
+                </p>
               </div>
             </div>
 

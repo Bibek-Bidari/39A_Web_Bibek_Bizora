@@ -15,18 +15,6 @@ import {
   updateInvoicePayment,
 } from "../api/invoice";
 
-const PAYMENT_STYLES = {
-  Paid: "bg-emerald-50 text-emerald-700",
-  Partial: "bg-amber-50 text-amber-700",
-  Unpaid: "bg-red-50 text-red-700",
-};
-
-const STATUS_STYLES = {
-  Completed: "bg-brand-50 text-brand-700",
-  Held: "bg-slate-100 text-slate-700",
-  Cancelled: "bg-red-50 text-red-700",
-};
-
 export default function Invoices() {
   const { user, isOwner } = useAuth();
   const [invoices, setInvoices] = useState([]);
@@ -213,9 +201,12 @@ export default function Invoices() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            PAYMENT_STYLES[inv.payment_status] ||
-                            "bg-slate-100 text-slate-700"
+                          className={`text-xs font-semibold ${
+                            inv.payment_status === "Paid"
+                              ? "text-emerald-700"
+                              : inv.payment_status === "Partial"
+                                ? "text-amber-700"
+                                : "text-red-700"
                           }`}
                         >
                           {inv.payment_status}
@@ -223,9 +214,10 @@ export default function Invoices() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            STATUS_STYLES[inv.status] ||
-                            "bg-slate-100 text-slate-700"
+                          className={`text-xs font-semibold ${
+                            inv.status === "Completed"
+                              ? "text-brand-700"
+                              : "text-slate-600"
                           }`}
                         >
                           {inv.status}

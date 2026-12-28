@@ -29,14 +29,12 @@ export default function ProductCard({
     <Card className="flex flex-col justify-between gap-4">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
+          <span className="font-mono text-xs font-semibold text-slate-600">
             {product.sku}
           </span>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-              isLowStock
-                ? "bg-amber-50 text-amber-700"
-                : "bg-emerald-50 text-emerald-700"
+            className={`text-xs font-semibold ${
+              isLowStock ? "text-amber-700" : "text-emerald-700"
             }`}
           >
             {isLowStock ? "Low stock" : "In stock"}
