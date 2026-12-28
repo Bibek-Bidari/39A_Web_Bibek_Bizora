@@ -8,6 +8,7 @@ import RoleRoute from "./routes/RoleRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -17,6 +18,7 @@ const SalesPOS = lazy(() => import("./pages/SalesPOS"));
 const Invoices = lazy(() => import("./pages/Invoices"));
 const InvoiceDetail = lazy(() => import("./pages/InvoiceDetail"));
 const Purchases = lazy(() => import("./pages/Purchases"));
+const Suppliers = lazy(() => import("./pages/Suppliers"));
 const Products = lazy(() => import("./pages/Products"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Team = lazy(() => import("./pages/Team"));
@@ -44,6 +46,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
@@ -52,6 +55,7 @@ export default function App() {
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/invoices/:id" element={<InvoiceDetail />} />
             <Route path="/purchases" element={<Purchases />} />
+            <Route path="/suppliers" element={<Suppliers />} />
             <Route path="/products" element={<Products />} />
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/business" element={<BusinessProfile />} />

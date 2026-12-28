@@ -20,6 +20,7 @@ export default function PortalLayout() {
     { label: "Sales Management", to: "/sales" },
     { label: "Invoices", to: "/invoices" },
     { label: "Purchase Management", to: "/purchases" },
+    { label: "Supplier Management", to: "/suppliers" },
     { label: "Product Management", to: "/products" },
     { label: "Inventory", to: "/inventory" },
     { label: "Financial Reports", to: "/reports" },
@@ -28,7 +29,6 @@ export default function PortalLayout() {
   ];
 
   const upcomingModules = [
-    "Supplier Management",
     "Customer Khata",
     "Expense & Accounting",
   ];
