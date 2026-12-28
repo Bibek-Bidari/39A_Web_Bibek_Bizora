@@ -5,6 +5,7 @@ import Card from "../components/ui/Card";
 import PurchaseForm from "../components/purchases/PurchaseForm";
 import { useDebounce } from "../hooks/useDebounce";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 import { PURCHASE_PAYMENT_OPTIONS } from "../utils/validators";
 import {
   createPurchase,
@@ -17,6 +18,7 @@ import {
 
 export default function Purchases() {
   const { user, isOwner } = useAuth();
+  const toast = useToast();
   const [purchases, setPurchases] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +68,7 @@ export default function Purchases() {
     await loadPurchases();
     setEditing(null);
     setNotice("Purchase bill recorded.");
+    toast("Purchase bill recorded.");
   }
 
   async function handleUpdate(formData) {
@@ -73,6 +76,7 @@ export default function Purchases() {
     await loadPurchases();
     setEditing(null);
     setNotice("Purchase bill updated.");
+    toast("Purchase bill updated.");
   }
 
   async function handleRemoveBill(purchase) {
@@ -82,9 +86,12 @@ export default function Purchases() {
     try {
       await removePurchaseBill(purchase.id);
       await loadPurchases();
-      setNotice(`Removed uploaded bill from ${purchase.bill_number}.`);
+      const message = `Removed uploaded bill from ${purchase.bill_number}.`;
+      setNotice(message);
+      toast(message);
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusyId(null);
     }
@@ -98,9 +105,12 @@ export default function Purchases() {
       await deletePurchase(purchase.id);
       await loadPurchases();
       setConfirmDeleteId(null);
-      setNotice(`Deleted ${purchase.bill_number}.`);
+      const message = `Deleted ${purchase.bill_number}.`;
+      setNotice(message);
+      toast(message);
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusyId(null);
     }

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "../ui/Card";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
+import { getSuppliers } from "../../api/supplier";
 import {
   PURCHASE_PAYMENT_OPTIONS,
   validatePurchase,
@@ -31,9 +32,22 @@ export default function PurchaseForm({
     notes: initial?.notes ?? "",
   });
   const [billFile, setBillFile] = useState(null);
+  const [supplierOptions, setSupplierOptions] = useState([]);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    getSuppliers({ status: "active" })
+      .then((data) => {
+        if (!ignore) setSupplierOptions(data.suppliers || []);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -93,15 +107,23 @@ export default function PurchaseForm({
             onChange={handleChange}
             error={errors.billNumber}
           />
-          <Input
-            id="purchase-supplier"
-            name="supplierName"
-            label="Supplier Name *"
-            placeholder="e.g. Tech Distributors"
-            value={form.supplierName}
-            onChange={handleChange}
-            error={errors.supplierName}
-          />
+          <div className="flex flex-col">
+            <Input
+              id="purchase-supplier"
+              name="supplierName"
+              list="active-supplier-list"
+              label="Supplier Name *"
+              placeholder="e.g. Tech Distributors"
+              value={form.supplierName}
+              onChange={handleChange}
+              error={errors.supplierName}
+            />
+            <datalist id="active-supplier-list">
+              {supplierOptions.map((supplier) => (
+                <option key={supplier.id} value={supplier.name} />
+              ))}
+            </datalist>
+          </div>
           <Input
             id="purchase-items"
             name="itemCount"
