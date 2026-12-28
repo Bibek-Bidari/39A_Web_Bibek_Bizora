@@ -49,7 +49,7 @@ export default function Features() {
     <section id="features" className="scroll-mt-16 py-16 sm:py-20">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">
+          <p className="text-lg font-bold uppercase tracking-wider text-black sm:text-xl">
             Features
           </p>
           <h2 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
