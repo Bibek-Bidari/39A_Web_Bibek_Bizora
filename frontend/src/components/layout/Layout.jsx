@@ -4,7 +4,14 @@ import Footer from "./Footer";
 import PortalLayout from "./PortalLayout";
 import { useAuth } from "../../hooks/useAuth";
 
-const PUBLIC_PATHS = new Set(["/", "/terms", "/login", "/register"]);
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/terms",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+]);
 
 export default function Layout() {
   const { user } = useAuth();
