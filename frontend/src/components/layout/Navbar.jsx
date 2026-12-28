@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
+import bizoraLogo from "../../assets/bizora-logo-light.png";
 import { useAuth } from "../../hooks/useAuth";
 
 const links = [
@@ -10,16 +11,6 @@ const links = [
   { label: "How it works", href: "/#how" },
   { label: "Contact", href: "/#contact" },
 ];
-
-function BizoraMark() {
-  return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M5 4h7.5c2.9 0 4.8 1.5 4.8 3.9 0 1.6-.9 2.8-2.3 3.3 1.9.4 3 1.8 3 3.7 0 2.6-2.1 4.1-5.2 4.1H5V4Zm3.8 6h3.2c1.1 0 1.8-.5 1.8-1.4s-.7-1.4-1.8-1.4H8.8V10Zm0 5.8h3.6c1.2 0 2-.6 2-1.6s-.8-1.6-2-1.6H8.8v3.2Z" />
-      </svg>
-    </span>
-  );
-}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -39,12 +30,12 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900"
-        >
-          <BizoraMark />
-          <span>Bizora</span>
+        <Link to="/" className="flex items-center">
+          <img
+            src={bizoraLogo}
+            alt="Bizora"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
