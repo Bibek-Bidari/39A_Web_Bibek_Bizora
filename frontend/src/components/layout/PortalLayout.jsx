@@ -94,12 +94,9 @@ export default function PortalLayout() {
           {upcomingModules.map((label) => (
             <div
               key={label}
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-xs text-slate-500"
+              className="rounded-lg px-3 py-2 text-xs text-slate-500"
             >
-              <span>{label}</span>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                Soon
-              </span>
+              {label}
             </div>
           ))}
         </nav>
@@ -152,21 +149,6 @@ export default function PortalLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 md:flex">
-              {["owner", "accountant", "staff"].map((roleKey) => (
-                <span
-                  key={roleKey}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${
-                    user?.role === roleKey
-                      ? "bg-brand-600 text-white"
-                      : "text-slate-500"
-                  }`}
-                >
-                  {roleKey}
-                </span>
-              ))}
-            </div>
-
             <Link to="/profile" className="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-slate-100">
               <Avatar user={user} size="sm" />
               <div className="hidden text-right sm:block">
