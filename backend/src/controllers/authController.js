@@ -1,12 +1,9 @@
-import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/appError.js";
 import {
   parseBooleanField,
-  validateForgotPassword,
   validateLogin,
   validateRegister,
-  validateResetPassword,
 } from "../utils/validator.js";
 import {
   signToken,
@@ -19,9 +16,6 @@ import {
   createOwnerWithBusiness,
   findByEmail,
   findByEmailOrPhone,
-  findUserResetInfo,
-  saveResetCode,
-  updateUserPassword,
 } from "../models/userModel.js";
 
 export async function register(req, res) {
@@ -154,50 +148,4 @@ export async function me(req, res) {
 export function logout(req, res) {
   res.clearCookie(COOKIE_NAME, clearCookieOptions);
   res.json({ message: "Logged out successfully" });
-}
-
-export async function forgotPassword(req, res) {
-  const error = validateForgotPassword(req.body);
-  if (error) {
-    throw new AppError(error, 400);
-  }
-
-  const identifier = (req.body.identifier ?? req.body.email).trim();
-  const user = await findByEmailOrPhone(identifier);
-  if (!user) {
-    throw new AppError("No account found with that email or mobile number", 404);
-  }
-
-  const code = String(crypto.randomInt(100000, 999999));
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-  await saveResetCode(user.id, code, expiresAt);
-
-  res.json({
-    message: "Verification code generated for your account",
-    ...(process.env.NODE_ENV !== "production" ? { resetCode: code } : {}),
-  });
-}
-
-export async function resetPassword(req, res) {
-  const error = validateResetPassword(req.body);
-  if (error) {
-    throw new AppError(error, 400);
-  }
-
-  const identifier = (req.body.identifier ?? req.body.email).trim();
-  const record = await findUserResetInfo(identifier);
-  if (
-    !record ||
-    !record.reset_code ||
-    record.reset_code !== req.body.code.trim() ||
-    !record.reset_expires_at ||
-    new Date(record.reset_expires_at) < new Date()
-  ) {
-    throw new AppError("Invalid or expired verification code", 400);
-  }
-
-  const passwordHash = await bcrypt.hash(req.body.newPassword, 10);
-  await updateUserPassword(record.id, passwordHash);
-
-  res.json({ message: "Password reset successfully. You can now sign in." });
 }
