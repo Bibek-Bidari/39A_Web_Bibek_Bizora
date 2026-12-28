@@ -83,27 +83,21 @@ export default function ForgotPassword() {
     <div className="grid min-h-[calc(100vh-4rem)] bg-white lg:grid-cols-12">
       <aside className="flex flex-col justify-between border-b border-slate-200 bg-linear-to-b from-slate-50 via-brand-50/40 to-slate-50 px-6 py-10 sm:px-10 lg:col-span-5 lg:border-r lg:border-b-0 lg:px-12 lg:py-14">
         <div>
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs">
-              Real-time Khata &amp; Invoicing
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Nepali Tax &amp; VAT Ready
-            </span>
-          </div>
-
-          <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+            Account Recovery
+          </p>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             One Platform.
             <span className="mt-1 block text-brand-600">Every Business.</span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-            Recover access to your BIZORA account securely using your registered
-            email address or 10-digit Nepali mobile number.
+            Reset your Bizora password using your registered email address or
+            10-digit mobile number.
           </p>
         </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-5 text-xs font-medium text-slate-500">
-          256-bit TLS Encrypted &middot; IRD CBMS Ready
+        <div className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">
+          Bizora &middot; Kathmandu, Nepal
         </div>
       </aside>
 

@@ -61,12 +61,10 @@ export default function HowItWorks() {
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {steps.map((item) => (
             <Card key={item.step} className="flex flex-col">
-              <div className="flex items-center justify-between">
-                <span className="rounded-lg bg-brand-600 px-3 py-1 text-xs font-bold tracking-wider text-white">
-                  STEP {item.step}
-                </span>
-              </div>
-              <h3 className="mt-4 text-xl font-bold text-slate-900">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">
+                Step {item.step}
+              </p>
+              <h3 className="mt-2 text-xl font-bold text-slate-900">
                 {item.title}
               </h3>
               <p className="mt-1 text-sm font-medium text-brand-700">

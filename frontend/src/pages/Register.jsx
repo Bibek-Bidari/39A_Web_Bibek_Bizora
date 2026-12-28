@@ -961,15 +961,15 @@ export default function Register() {
               {step === 3 && (
                 <>
                   <h3 className="text-base font-bold text-slate-900">
-                    IRD Section 51 Compliance
+                    Tax &amp; Billing Setup
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                    BIZORA formats every tax invoice with QR verification, 13%
-                    VAT calculation, and immutable audit trails.
+                    Choose PAN or 13% VAT billing and set your invoice prefix
+                    for the fiscal year.
                   </p>
-                  <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                    <li>✓ Automatic Sales &amp; Purchase Register exports</li>
-                    <li>✓ Supports both VAT-exempt and 13% taxable SKUs</li>
+                  <ul className="mt-4 list-disc space-y-1.5 pl-4 text-xs text-slate-600">
+                    <li>Tracks sales and purchase registers</li>
+                    <li>Supports both VAT and PAN-only businesses</li>
                   </ul>
                 </>
               )}
@@ -977,36 +977,33 @@ export default function Register() {
               {step === 4 && (
                 <>
                   <h3 className="text-base font-bold text-slate-900">
-                    Ready to Launch
+                    Workspace Summary
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                    Once you finish Step 4, your{" "}
+                    Finishing setup creates your{" "}
                     <strong>{form.businessName || "Bizora Business"}</strong>{" "}
-                    workspace will be provisioned with:
+                    workspace with:
                   </p>
-                  <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                    <li>✓ Live POS Counter &amp; IRD Tax Invoicing</li>
-                    <li>✓ Multi-branch Inventory &amp; Khata Ledger</li>
-                    <li>✓ Automated Profit &amp; Loss and VAT Reports</li>
+                  <ul className="mt-4 list-disc space-y-1.5 pl-4 text-xs text-slate-600">
+                    <li>POS billing &amp; printable invoices</li>
+                    <li>Branch inventory &amp; purchase tracking</li>
+                    <li>Basic sales and stock summaries</li>
                   </ul>
                 </>
               )}
             </div>
 
-            <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
               <p className="text-sm font-bold text-slate-900">
-                Assisted Account Setup
+                Need Help?
               </p>
-              <p className="text-xs text-slate-600">Free onboarding concierge</p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                Having trouble classifying your firm structure? Our Kathmandu
-                support team is on standby to help you verify tax documentation.
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Contact our Kathmandu support desk if you need help with your
+                business or tax registration details.
               </p>
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold">
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold">
                 <span className="text-slate-900">+977-1-4261890</span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700">
-                  10 AM - 6 PM
-                </span>
+                <span className="text-slate-600">10 AM - 6 PM</span>
               </div>
             </div>
           </aside>

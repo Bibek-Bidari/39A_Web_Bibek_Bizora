@@ -17,10 +17,10 @@ import {
 } from "../api/product";
 
 const ROLE_ACCESS_NOTE = {
-  owner: "Owner access: you can create, edit, and delete inventory items.",
+  owner: "You can add, edit, and delete inventory items.",
   accountant:
-    "Accountant access: you can create and update items (deletion is restricted to owners).",
-  staff: "Staff access: read-only inventory lookup.",
+    "You can add and update items (only owners can delete products).",
+  staff: "Read-only inventory list.",
 };
 
 export default function Products() {

@@ -29,14 +29,9 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              Executive Dashboard
-            </h1>
-            <span className="rounded-full bg-brand-50 px-3 py-0.5 text-xs font-semibold capitalize text-brand-700">
-              {user.role} Access
-            </span>
-          </div>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+            Dashboard
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
             Welcome, <strong className="text-slate-900">{user.name}</strong>{" "}
             &middot; Role:{" "}
@@ -203,14 +198,9 @@ export default function Dashboard() {
                           className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4"
                         >
                           <div>
-                            <div className="flex items-center justify-between gap-2">
-                              <h3 className="text-sm font-bold text-slate-900">
-                                {mod.title}
-                              </h3>
-                              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                                {mod.status}
-                              </span>
-                            </div>
+                            <h3 className="text-sm font-bold text-slate-900">
+                              {mod.title}
+                            </h3>
                             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                               {mod.description}
                             </p>

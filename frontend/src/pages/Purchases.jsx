@@ -15,12 +15,6 @@ import {
   updatePurchase,
 } from "../api/purchase";
 
-const PAYMENT_STYLES = {
-  Paid: "bg-emerald-50 text-emerald-700",
-  Partial: "bg-amber-50 text-amber-700",
-  Unpaid: "bg-red-50 text-red-700",
-};
-
 export default function Purchases() {
   const { user, isOwner } = useAuth();
   const [purchases, setPurchases] = useState([]);
@@ -262,9 +256,12 @@ export default function Purchases() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            PAYMENT_STYLES[p.payment_status] ||
-                            "bg-slate-100 text-slate-700"
+                          className={`text-xs font-semibold ${
+                            p.payment_status === "Paid"
+                              ? "text-emerald-700"
+                              : p.payment_status === "Partial"
+                                ? "text-amber-700"
+                                : "text-red-700"
                           }`}
                         >
                           {p.payment_status}

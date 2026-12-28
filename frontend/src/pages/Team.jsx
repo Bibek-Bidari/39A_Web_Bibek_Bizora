@@ -34,12 +34,6 @@ const ROLE_SCOPE = {
   staff: "POS Lookup, Read-only Inventory",
 };
 
-const ROLE_BADGE_STYLES = {
-  owner: "bg-brand-50 text-brand-700",
-  accountant: "bg-emerald-50 text-emerald-700",
-  staff: "bg-amber-50 text-amber-700",
-};
-
 export default function Team() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -256,30 +250,14 @@ export default function Team() {
             User &amp; Role Management
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Owner-only access: create accountants and sales staff, assign roles,
-            and activate, deactivate, or delete accounts.
+            Create accountants and sales staff, assign roles, and activate,
+            deactivate, or delete accounts.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() => openCreateForm("accountant")}
-            className="text-sm"
-          >
-            + Add Accountant
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => openCreateForm("staff")}
-            className="text-sm"
-          >
-            + Add Sales Staff
-          </Button>
-          <Button onClick={() => openCreateForm("staff")} className="text-sm">
-            + Add User
-          </Button>
-        </div>
+        <Button onClick={() => openCreateForm("staff")} className="text-sm">
+          + Add User
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -519,12 +497,7 @@ export default function Team() {
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                            ROLE_BADGE_STYLES[member.role] ||
-                            "bg-slate-100 text-slate-700"
-                          }`}
-                        >
+                        <span className="text-xs font-semibold capitalize text-slate-800">
                           {member.role}
                         </span>
                       </td>
@@ -536,10 +509,8 @@ export default function Team() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            isActive
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-red-50 text-red-700"
+                          className={`text-xs font-semibold ${
+                            isActive ? "text-emerald-700" : "text-red-700"
                           }`}
                         >
                           {isActive ? "Active" : "Inactive"}

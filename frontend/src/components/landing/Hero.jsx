@@ -26,17 +26,13 @@ export default function Hero() {
       <Container className="py-14 sm:py-20 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="text-center lg:col-span-7 lg:text-left">
-            <span className="inline-flex items-center rounded-full bg-brand-100 px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-700">
-              All-in-One Business Management Platform
-            </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
               One platform for every store and growing business
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0 mx-auto">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
               Bizora brings sales, purchases, inventory, customers, suppliers,
-              expenses, and double-entry accounting together—so business owners
-              replace disconnected spreadsheets and registers with reliable
-              real-time insights.
+              and expenses together so shop owners can replace scattered
+              notebooks and spreadsheets with clear daily records.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
@@ -73,18 +69,13 @@ export default function Hero() {
               className="aspect-16/10 w-full rounded-2xl border border-slate-200 object-cover shadow-md"
             />
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-                    Bizora Workspace
-                  </p>
-                  <p className="mt-0.5 text-base font-bold text-slate-900">
-                    Business Control Center
-                  </p>
-                </div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                  Offline-Ready
-                </span>
+              <div className="border-b border-slate-100 pb-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                  Bizora Workspace
+                </p>
+                <p className="mt-0.5 text-base font-bold text-slate-900">
+                  Business Control Center
+                </p>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-3">

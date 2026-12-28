@@ -122,14 +122,9 @@ export default function BusinessProfile() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {overview.branches.map((branch) => (
                   <Card key={branch.id}>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-bold text-slate-900">
-                        {branch.name}
-                      </h3>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        Active
-                      </span>
-                    </div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      {branch.name}
+                    </h3>
                     <p className="mt-1 text-sm text-slate-600">
                       Location: {branch.location}
                     </p>
