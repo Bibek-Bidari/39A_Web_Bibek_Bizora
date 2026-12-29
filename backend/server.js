@@ -17,6 +17,7 @@ import productRoutes from "./src/routes/productRoutes.js";
 import invoiceRoutes from "./src/routes/invoiceRoutes.js";
 import purchaseRoutes from "./src/routes/purchaseRoutes.js";
 import supplierRoutes from "./src/routes/supplierRoutes.js";
+import customerRoutes from "./src/routes/customerRoutes.js";
 import teamRoutes from "./src/routes/teamRoutes.js";
 
 const app = express();
@@ -61,6 +62,7 @@ app.use("/api/products", protect, productRoutes);
 app.use("/api/invoices", protect, invoiceRoutes);
 app.use("/api/purchases", protect, purchaseRoutes);
 app.use("/api/suppliers", protect, supplierRoutes);
+app.use("/api/customers", protect, customerRoutes);
 app.use("/api/team", protect, teamRoutes);
 
 app.get("/api/about", (req, res) => {
