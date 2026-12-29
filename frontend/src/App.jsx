@@ -19,6 +19,7 @@ const Invoices = lazy(() => import("./pages/Invoices"));
 const InvoiceDetail = lazy(() => import("./pages/InvoiceDetail"));
 const Purchases = lazy(() => import("./pages/Purchases"));
 const Suppliers = lazy(() => import("./pages/Suppliers"));
+const Customers = lazy(() => import("./pages/Customers"));
 const Products = lazy(() => import("./pages/Products"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Team = lazy(() => import("./pages/Team"));
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/invoices/:id" element={<InvoiceDetail />} />
             <Route path="/purchases" element={<Purchases />} />
             <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/customers" element={<Customers />} />
             <Route path="/products" element={<Products />} />
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/business" element={<BusinessProfile />} />
