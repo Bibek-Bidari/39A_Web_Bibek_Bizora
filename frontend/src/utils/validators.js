@@ -83,6 +83,13 @@ export const TEAM_ROLE_OPTIONS = ["accountant", "staff"];
 export const PURCHASE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
 export const INVOICE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
 export const INVOICE_STATUS_OPTIONS = ["Completed", "Held"];
+export const KHATA_PAYMENT_METHOD_OPTIONS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Adjustment",
+];
 
 export function validateLogin({ identifier, email, password }) {
   const errors = {};
@@ -468,5 +475,61 @@ export function validateSupplier({
     }
   }
 
+  return errors;
+}
+
+export function validateCustomer({
+  name,
+  phone,
+  email,
+  creditLimit,
+  openingBalance,
+}) {
+  const errors = {};
+  if (!name.trim() || name.trim().length < 2 || name.trim().length > 120) {
+    errors.name = "Customer name must be 2–120 characters";
+  }
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (
+    !PHONE_REGEX.test(phone.trim()) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+
+  if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+
+  if (creditLimit !== "") {
+    const parsedLimit = Number(creditLimit);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 0) {
+      errors.creditLimit = "Credit limit must be 0 or greater";
+    }
+  }
+
+  if (openingBalance !== "") {
+    const parsedBalance = Number(openingBalance);
+    if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+      errors.openingBalance = "Opening balance must be 0 or greater";
+    }
+  }
+
+  return errors;
+}
+
+export function validateKhataEntry({ amount, entryDate }) {
+  const errors = {};
+  const parsedAmount = Number(amount);
+  if (amount === "" || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    errors.amount = "Amount must be greater than 0";
+  }
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(entryDate.trim())) {
+    errors.entryDate = "Date must be in YYYY-MM-DD format";
+  }
   return errors;
 }
