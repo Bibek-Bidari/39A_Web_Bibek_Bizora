@@ -9,6 +9,7 @@ import { createProductsTable } from "../models/productModel.js";
 import { createInvoiceTables } from "../models/invoiceModel.js";
 import { createPurchasesTable } from "../models/purchaseModel.js";
 import { createSuppliersTable } from "../models/supplierModel.js";
+import { createCustomerTables } from "../models/customerModel.js";
 import { seedSampleProducts } from "./seedProducts.js";
 
 export async function initDb() {
@@ -22,5 +23,6 @@ export async function initDb() {
   await createInvoiceTables();
   await createPurchasesTable();
   await createSuppliersTable();
+  await createCustomerTables();
   await seedSampleProducts();
 }
