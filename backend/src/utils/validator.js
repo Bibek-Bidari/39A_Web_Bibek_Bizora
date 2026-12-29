@@ -501,3 +501,95 @@ export function validateSupplier(body) {
 
   return null;
 }
+
+const KHATA_ENTRY_TYPES = ["credit", "payment"];
+const KHATA_PAYMENT_METHODS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Adjustment",
+];
+
+export function validateCustomer(body) {
+  const { name, phone, email, address, creditLimit, openingBalance, notes } =
+    body ?? {};
+
+  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 120) {
+    return "Customer name must be between 2 and 120 characters";
+  }
+
+  if (typeof phone !== "string") {
+    return "Customer phone number is required";
+  }
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!PHONE_REGEX.test(phone.trim()) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+    return "Enter a valid customer phone number";
+  }
+
+  if (email !== undefined && String(email).trim() !== "") {
+    if (!EMAIL_REGEX.test(String(email).trim())) {
+      return "Customer email is not valid";
+    }
+  }
+
+  if (address !== undefined && String(address).trim().length > 200) {
+    return "Address must be at most 200 characters";
+  }
+
+  if (creditLimit !== undefined && creditLimit !== "") {
+    const parsedLimit = Number(creditLimit);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 0) {
+      return "Credit limit must be 0 or greater";
+    }
+  }
+
+  if (openingBalance !== undefined && openingBalance !== "") {
+    const parsedBalance = Number(openingBalance);
+    if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+      return "Opening balance must be 0 or greater";
+    }
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 1000) {
+    return "Notes must be at most 1000 characters";
+  }
+
+  return null;
+}
+
+export function validateKhataEntry(body) {
+  const { entryType, amount, paymentMethod, referenceNo, entryDate, notes } =
+    body ?? {};
+
+  if (!KHATA_ENTRY_TYPES.includes(String(entryType || "").trim())) {
+    return "Entry type must be credit or payment";
+  }
+
+  const parsedAmount = Number(amount);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    return "Amount must be greater than 0";
+  }
+
+  if (
+    paymentMethod !== undefined &&
+    paymentMethod !== "" &&
+    !KHATA_PAYMENT_METHODS.includes(String(paymentMethod).trim())
+  ) {
+    return "Select a valid payment method";
+  }
+
+  if (referenceNo !== undefined && String(referenceNo).trim().length > 80) {
+    return "Reference number must be at most 80 characters";
+  }
+
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(entryDate).trim())) {
+    return "Entry date must be in YYYY-MM-DD format";
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 500) {
+    return "Notes must be at most 500 characters";
+  }
+
+  return null;
+}
