@@ -90,6 +90,31 @@ export const KHATA_PAYMENT_METHOD_OPTIONS = [
   "Card",
   "Adjustment",
 ];
+export const EXPENSE_CATEGORY_OPTIONS = [
+  "Rent",
+  "Utilities",
+  "Salaries",
+  "Transport & Delivery",
+  "Marketing",
+  "Office Supplies",
+  "Maintenance",
+  "Taxes & Fees",
+  "Other",
+];
+export const EXPENSE_PAYMENT_METHOD_OPTIONS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Petty Cash",
+];
+export const ACCOUNT_TYPE_OPTIONS = [
+  "Asset",
+  "Liability",
+  "Equity",
+  "Revenue",
+  "Expense",
+];
 
 export function validateLogin({ identifier, email, password }) {
   const errors = {};
@@ -531,5 +556,77 @@ export function validateKhataEntry({ amount, entryDate }) {
   if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(entryDate.trim())) {
     errors.entryDate = "Date must be in YYYY-MM-DD format";
   }
+  return errors;
+}
+
+export function validateExpense({
+  title,
+  category,
+  amount,
+  paymentMethod,
+  expenseDate,
+}) {
+  const errors = {};
+  if (!title.trim() || title.trim().length < 2 || title.trim().length > 140) {
+    errors.title = "Expense title must be 2–140 characters";
+  }
+  if (!EXPENSE_CATEGORY_OPTIONS.includes(category)) {
+    errors.category = "Select a valid category";
+  }
+  const parsedAmount = Number(amount);
+  if (amount === "" || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    errors.amount = "Amount must be greater than 0";
+  }
+  if (!EXPENSE_PAYMENT_METHOD_OPTIONS.includes(paymentMethod)) {
+    errors.paymentMethod = "Select a valid payment method";
+  }
+  if (expenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(expenseDate.trim())) {
+    errors.expenseDate = "Date must be in YYYY-MM-DD format";
+  }
+  return errors;
+}
+
+export function validateJournalEntry({ description, entryDate, lines }) {
+  const errors = {};
+  if (
+    !description.trim() ||
+    description.trim().length < 3 ||
+    description.trim().length > 240
+  ) {
+    errors.description = "Description must be 3–240 characters";
+  }
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(entryDate.trim())) {
+    errors.entryDate = "Date must be in YYYY-MM-DD format";
+  }
+
+  const validLines = (lines || []).filter(
+    (line) => Number(line.debit || 0) > 0 || Number(line.credit || 0) > 0,
+  );
+  if (validLines.length < 2) {
+    errors.lines = "Enter at least two non-zero debit and credit lines";
+    return errors;
+  }
+
+  let totalDebit = 0;
+  let totalCredit = 0;
+  for (const line of validLines) {
+    if (!line.accountCode?.trim() || !line.accountName?.trim()) {
+      errors.lines = "Every active line needs an account code and name";
+      return errors;
+    }
+    const debit = Number(line.debit || 0);
+    const credit = Number(line.credit || 0);
+    if (debit < 0 || credit < 0) {
+      errors.lines = "Debit and credit amounts must be 0 or greater";
+      return errors;
+    }
+    totalDebit += debit;
+    totalCredit += credit;
+  }
+
+  if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) >= 0.02) {
+    errors.lines = "Total debits must equal total credits";
+  }
+
   return errors;
 }
