@@ -20,7 +20,7 @@ import {
 } from "../api/customer";
 
 export default function Customers() {
-  const { user, isOwner } = useAuth();
+  const { isOwner, canManageCustomers } = useAuth();
   const toast = useToast();
   const [customers, setCustomers] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -37,7 +37,7 @@ export default function Customers() {
   const [busyId, setBusyId] = useState(null);
 
   const debouncedSearch = useDebounce(search);
-  const canEditProfile = isOwner || user?.role === "accountant";
+  const canEditProfile = canManageCustomers;
 
   const loadCustomers = useCallback(async () => {
     const data = await getCustomers({

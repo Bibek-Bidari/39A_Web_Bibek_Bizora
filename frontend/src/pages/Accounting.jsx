@@ -33,10 +33,10 @@ const SOURCE_LABELS = {
 };
 
 export default function Accounting() {
-  const { user, isOwner } = useAuth();
+  const { isOwner, canAccessAccounting } = useAuth();
   const toast = useToast();
-  const canViewAccounting = isOwner || user?.role === "accountant";
-  const canManageExpenses = isOwner || user?.role === "accountant";
+  const canViewAccounting = canAccessAccounting;
+  const canManageExpenses = canAccessAccounting;
 
   const [activeTab, setActiveTab] = useState("expenses");
   const [expenses, setExpenses] = useState([]);

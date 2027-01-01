@@ -16,7 +16,7 @@ import {
 } from "../api/supplier";
 
 export default function Suppliers() {
-  const { user, isOwner } = useAuth();
+  const { isOwner, canManageSuppliers } = useAuth();
   const toast = useToast();
   const [suppliers, setSuppliers] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -31,7 +31,7 @@ export default function Suppliers() {
   const [busyId, setBusyId] = useState(null);
 
   const debouncedSearch = useDebounce(search);
-  const canManage = isOwner || user?.role === "accountant";
+  const canManage = canManageSuppliers;
 
   const loadSuppliers = useCallback(async () => {
     const data = await getSuppliers({
