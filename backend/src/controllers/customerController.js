@@ -5,6 +5,10 @@ import {
   validateKhataEntry,
 } from "../utils/validator.js";
 import * as Customer from "../models/customerModel.js";
+import {
+  removeJournalBySource,
+  syncKhataEntryJournal,
+} from "../models/accountingModel.js";
 
 function parseId(value, label = "customer id") {
   const id = Number(value);
@@ -201,6 +205,8 @@ export async function addKhataEntry(req, res) {
     createdBy: req.user.id,
   });
 
+  await syncKhataEntryJournal(entry, existing, req.user.id);
+
   const customer = await Customer.findCustomerById(customerId, businessId);
   res.status(201).json({
     message:
@@ -225,6 +231,8 @@ export async function deleteKhataEntry(req, res) {
   if (!deleted) {
     throw new AppError("Khata entry not found", 404);
   }
+
+  await removeJournalBySource(businessId, "khata_payment", entryId);
 
   const customer = await Customer.findCustomerById(customerId, businessId);
   res.json({
