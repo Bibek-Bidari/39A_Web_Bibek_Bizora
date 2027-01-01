@@ -9,11 +9,18 @@ import { getBusinessOverview } from "../api/business";
 const MODULE_LINKS = {
   inventory: { to: "/inventory", label: "Open Inventory" },
   purchases: { to: "/purchases", label: "Open Purchases" },
+  suppliers: { to: "/suppliers", label: "Open Suppliers" },
+  customers: { to: "/customers", label: "Open Customer Khata" },
+  accounting: {
+    to: "/accounting",
+    label: "Open Expense & Accounting",
+    roles: ["owner", "accountant"],
+  },
   reports: { to: "/reports", label: "Preview Reports" },
 };
 
 export default function Dashboard() {
-  const { user, isOwner } = useAuth();
+  const { user, isOwner, canAccessAccounting } = useAuth();
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -162,6 +169,17 @@ export default function Dashboard() {
                   <Button as={Link} to="/products">
                     Manage Products
                   </Button>
+                  <Button as={Link} to="/suppliers" variant="outline">
+                    Suppliers
+                  </Button>
+                  <Button as={Link} to="/customers" variant="outline">
+                    Customer Khata
+                  </Button>
+                  {canAccessAccounting && (
+                    <Button as={Link} to="/accounting" variant="outline">
+                      Accounting
+                    </Button>
+                  )}
                   <Button as={Link} to="/business" variant="outline">
                     Business Profile
                   </Button>
@@ -192,6 +210,9 @@ export default function Dashboard() {
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {overview.modules.map((mod) => {
                       const action = MODULE_LINKS[mod.key];
+                      const canOpen =
+                        action &&
+                        (!action.roles || action.roles.includes(user?.role));
                       return (
                         <div
                           key={mod.key}
@@ -205,7 +226,7 @@ export default function Dashboard() {
                               {mod.description}
                             </p>
                           </div>
-                          {action && (
+                          {canOpen && (
                             <div className="mt-3 border-t border-slate-200/80 pt-2.5">
                               <Link
                                 to={action.to}
