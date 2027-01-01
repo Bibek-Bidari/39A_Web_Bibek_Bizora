@@ -4,6 +4,10 @@ import {
   validateInvoicePaymentUpdate,
 } from "../utils/validator.js";
 import * as Invoice from "../models/invoiceModel.js";
+import {
+  removeJournalBySource,
+  syncInvoiceJournal,
+} from "../models/accountingModel.js";
 
 function parseId(value) {
   const id = Number(value);
@@ -56,6 +60,8 @@ export async function createInvoice(req, res) {
     verifiedBy: req.user.role === "owner" || req.user.role === "accountant" ? req.user.id : null,
   });
 
+  await syncInvoiceJournal(invoice, req.user.id);
+
   res.status(201).json({ message: "Invoice generated", invoice });
 }
 
@@ -91,6 +97,8 @@ export async function updateInvoicePayment(req, res) {
         ? req.user.id
         : undefined,
   });
+
+  await syncInvoiceJournal(invoice, req.user.id);
 
   res.json({ message: "Invoice updated", invoice });
 }
@@ -143,5 +151,6 @@ export async function deleteInvoice(req, res) {
   }
 
   const deleted = await Invoice.deleteInvoice(id, req.user.business_id);
+  await removeJournalBySource(req.user.business_id, "sale", id);
   res.json({ message: "Invoice deleted", invoice: deleted });
 }
