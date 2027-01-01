@@ -3,6 +3,9 @@ import { findBusinessOverviewByUserId } from "../models/businessModel.js";
 import { getProductSummary } from "../models/productModel.js";
 import { getInvoiceSummary } from "../models/invoiceModel.js";
 import { getPurchaseSummary } from "../models/purchaseModel.js";
+import { getSupplierSummary } from "../models/supplierModel.js";
+import { getCustomerSummary } from "../models/customerModel.js";
+import { getExpenseSummary } from "../models/expenseModel.js";
 
 const PLATFORM_MODULES = [
   {
@@ -49,10 +52,20 @@ export async function getOverview(req, res) {
   }
 
   const businessId = overview.business.business_id;
-  const [productSummary, invoiceSummary, purchaseSummary] = await Promise.all([
+  const [
+    productSummary,
+    invoiceSummary,
+    purchaseSummary,
+    supplierSummary,
+    customerSummary,
+    expenseSummary,
+  ] = await Promise.all([
     getProductSummary(businessId),
     getInvoiceSummary(businessId),
     getPurchaseSummary(businessId),
+    getSupplierSummary(businessId),
+    getCustomerSummary(businessId),
+    getExpenseSummary(businessId),
   ]);
 
   res.json({
@@ -60,6 +73,9 @@ export async function getOverview(req, res) {
     productSummary,
     invoiceSummary,
     purchaseSummary,
+    supplierSummary,
+    customerSummary,
+    expenseSummary,
     modules: PLATFORM_MODULES,
   });
 }

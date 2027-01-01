@@ -83,6 +83,38 @@ export const TEAM_ROLE_OPTIONS = ["accountant", "staff"];
 export const PURCHASE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
 export const INVOICE_PAYMENT_OPTIONS = ["Paid", "Partial", "Unpaid"];
 export const INVOICE_STATUS_OPTIONS = ["Completed", "Held"];
+export const KHATA_PAYMENT_METHOD_OPTIONS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Adjustment",
+];
+export const EXPENSE_CATEGORY_OPTIONS = [
+  "Rent",
+  "Utilities",
+  "Salaries",
+  "Transport & Delivery",
+  "Marketing",
+  "Office Supplies",
+  "Maintenance",
+  "Taxes & Fees",
+  "Other",
+];
+export const EXPENSE_PAYMENT_METHOD_OPTIONS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Petty Cash",
+];
+export const ACCOUNT_TYPE_OPTIONS = [
+  "Asset",
+  "Liability",
+  "Equity",
+  "Revenue",
+  "Expense",
+];
 
 export function validateLogin({ identifier, email, password }) {
   const errors = {};
@@ -398,5 +430,203 @@ export function validatePurchase({
   ) {
     errors.paidAmount = "Paid amount must be between 0 and total amount";
   }
+  return errors;
+}
+
+export function validateForgot({ email }) {
+  const errors = {};
+  if (!email.trim()) {
+    errors.email = "Email is required";
+  } else if (!EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+  return errors;
+}
+
+export function validateReset({ password, confirmPassword }) {
+  const errors = {};
+  if (password.length < 8) {
+    errors.password = "Password must be at least 8 characters";
+  } else if (password.length > 72) {
+    errors.password = "Password must be at most 72 characters";
+  } else if (!PASSWORD_STRENGTH_REGEX.test(password)) {
+    errors.password =
+      "Password must include at least one letter and one number";
+  }
+  if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}
+
+export function validateSupplier({
+  name,
+  phone,
+  email,
+  vatPanNumber,
+  openingBalance,
+}) {
+  const errors = {};
+  if (!name.trim() || name.trim().length < 2 || name.trim().length > 120) {
+    errors.name = "Supplier name must be 2–120 characters";
+  }
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (
+    !PHONE_REGEX.test(phone.trim()) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+
+  if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+
+  if (vatPanNumber.trim()) {
+    const panDigits = vatPanNumber.replace(/\D/g, "");
+    if (panDigits.length !== 9) {
+      errors.vatPanNumber = "PAN / VAT number must be 9 digits";
+    }
+  }
+
+  if (openingBalance !== "") {
+    const parsed = Number(openingBalance);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      errors.openingBalance = "Opening balance must be 0 or greater";
+    }
+  }
+
+  return errors;
+}
+
+export function validateCustomer({
+  name,
+  phone,
+  email,
+  creditLimit,
+  openingBalance,
+}) {
+  const errors = {};
+  if (!name.trim() || name.trim().length < 2 || name.trim().length > 120) {
+    errors.name = "Customer name must be 2–120 characters";
+  }
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!phone.trim()) {
+    errors.phone = "Phone number is required";
+  } else if (
+    !PHONE_REGEX.test(phone.trim()) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    errors.phone = "Enter a valid phone number (7–15 digits)";
+  }
+
+  if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+
+  if (creditLimit !== "") {
+    const parsedLimit = Number(creditLimit);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 0) {
+      errors.creditLimit = "Credit limit must be 0 or greater";
+    }
+  }
+
+  if (openingBalance !== "") {
+    const parsedBalance = Number(openingBalance);
+    if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+      errors.openingBalance = "Opening balance must be 0 or greater";
+    }
+  }
+
+  return errors;
+}
+
+export function validateKhataEntry({ amount, entryDate }) {
+  const errors = {};
+  const parsedAmount = Number(amount);
+  if (amount === "" || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    errors.amount = "Amount must be greater than 0";
+  }
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(entryDate.trim())) {
+    errors.entryDate = "Date must be in YYYY-MM-DD format";
+  }
+  return errors;
+}
+
+export function validateExpense({
+  title,
+  category,
+  amount,
+  paymentMethod,
+  expenseDate,
+}) {
+  const errors = {};
+  if (!title.trim() || title.trim().length < 2 || title.trim().length > 140) {
+    errors.title = "Expense title must be 2–140 characters";
+  }
+  if (!EXPENSE_CATEGORY_OPTIONS.includes(category)) {
+    errors.category = "Select a valid category";
+  }
+  const parsedAmount = Number(amount);
+  if (amount === "" || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    errors.amount = "Amount must be greater than 0";
+  }
+  if (!EXPENSE_PAYMENT_METHOD_OPTIONS.includes(paymentMethod)) {
+    errors.paymentMethod = "Select a valid payment method";
+  }
+  if (expenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(expenseDate.trim())) {
+    errors.expenseDate = "Date must be in YYYY-MM-DD format";
+  }
+  return errors;
+}
+
+export function validateJournalEntry({ description, entryDate, lines }) {
+  const errors = {};
+  if (
+    !description.trim() ||
+    description.trim().length < 3 ||
+    description.trim().length > 240
+  ) {
+    errors.description = "Description must be 3–240 characters";
+  }
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(entryDate.trim())) {
+    errors.entryDate = "Date must be in YYYY-MM-DD format";
+  }
+
+  const validLines = (lines || []).filter(
+    (line) => Number(line.debit || 0) > 0 || Number(line.credit || 0) > 0,
+  );
+  if (validLines.length < 2) {
+    errors.lines = "Enter at least two non-zero debit and credit lines";
+    return errors;
+  }
+
+  let totalDebit = 0;
+  let totalCredit = 0;
+  for (const line of validLines) {
+    if (!line.accountCode?.trim() || !line.accountName?.trim()) {
+      errors.lines = "Every active line needs an account code and name";
+      return errors;
+    }
+    const debit = Number(line.debit || 0);
+    const credit = Number(line.credit || 0);
+    if (debit < 0 || credit < 0) {
+      errors.lines = "Debit and credit amounts must be 0 or greater";
+      return errors;
+    }
+    totalDebit += debit;
+    totalCredit += credit;
+  }
+
+  if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) >= 0.02) {
+    errors.lines = "Total debits must equal total credits";
+  }
+
   return errors;
 }

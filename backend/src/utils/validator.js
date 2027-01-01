@@ -294,36 +294,22 @@ export function validateTeamMemberUpdate(body) {
   return null;
 }
 
-export function validateForgotPassword(body) {
-  const identifier = (body?.identifier ?? body?.email ?? "").trim();
-  if (!identifier) {
-    return "Email or mobile number is required";
-  }
-  if (identifier.includes("@")) {
-    if (!EMAIL_REGEX.test(identifier)) {
-      return "Email is not valid";
-    }
-  } else {
-    const digits = identifier.replace(/\D/g, "");
-    if (!PHONE_REGEX.test(identifier) || digits.length < 7 || digits.length > 15) {
-      return "Enter a valid email or mobile number";
-    }
+export function validateForgot(body) {
+  const { email } = body ?? {};
+  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+    return "Enter a valid email address";
   }
   return null;
 }
 
-export function validateResetPassword(body) {
-  const identifierErr = validateForgotPassword(body);
-  if (identifierErr) return identifierErr;
-
-  if (typeof body?.code !== "string" || !/^\d{6}$/.test(body.code.trim())) {
-    return "Enter the 6-digit verification code";
+export function validateReset(body) {
+  const { token, password, confirmPassword } = body ?? {};
+  if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) {
+    return "Reset link is invalid or has expired";
   }
-
-  const passwordErr = validatePasswordStrength(body?.newPassword);
+  const passwordErr = validatePasswordStrength(password);
   if (passwordErr) return passwordErr;
-
-  if (body?.confirmPassword !== undefined && body.confirmPassword !== body.newPassword) {
+  if (confirmPassword !== undefined && confirmPassword !== password) {
     return "Passwords do not match";
   }
   return null;
@@ -454,5 +440,286 @@ export function validateStockAdjustment(body) {
   if (reorderLevel !== undefined && (!Number.isInteger(reorderLevel) || reorderLevel < 0)) {
     return "Reorder level must be a whole number (0 or greater)";
   }
+  return null;
+}
+
+export function validateSupplier(body) {
+  const {
+    name,
+    contactPerson,
+    phone,
+    email,
+    address,
+    vatPanNumber,
+    openingBalance,
+    notes,
+  } = body ?? {};
+
+  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 120) {
+    return "Supplier name must be between 2 and 120 characters";
+  }
+
+  if (typeof phone !== "string") {
+    return "Supplier phone number is required";
+  }
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!PHONE_REGEX.test(phone.trim()) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+    return "Enter a valid supplier phone number";
+  }
+
+  if (contactPerson !== undefined && String(contactPerson).trim().length > 100) {
+    return "Contact person name must be at most 100 characters";
+  }
+
+  if (email !== undefined && String(email).trim() !== "") {
+    if (!EMAIL_REGEX.test(String(email).trim())) {
+      return "Supplier email is not valid";
+    }
+  }
+
+  if (address !== undefined && String(address).trim().length > 200) {
+    return "Address must be at most 200 characters";
+  }
+
+  if (vatPanNumber !== undefined && String(vatPanNumber).trim() !== "") {
+    const panDigits = String(vatPanNumber).replace(/\D/g, "");
+    if (panDigits.length !== 9) {
+      return "PAN / VAT number must be 9 digits";
+    }
+  }
+
+  if (openingBalance !== undefined && openingBalance !== "") {
+    const parsedBalance = Number(openingBalance);
+    if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+      return "Opening balance must be 0 or greater";
+    }
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 1000) {
+    return "Notes must be at most 1000 characters";
+  }
+
+  return null;
+}
+
+const KHATA_ENTRY_TYPES = ["credit", "payment"];
+const KHATA_PAYMENT_METHODS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Adjustment",
+];
+
+export function validateCustomer(body) {
+  const { name, phone, email, address, creditLimit, openingBalance, notes } =
+    body ?? {};
+
+  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 120) {
+    return "Customer name must be between 2 and 120 characters";
+  }
+
+  if (typeof phone !== "string") {
+    return "Customer phone number is required";
+  }
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!PHONE_REGEX.test(phone.trim()) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+    return "Enter a valid customer phone number";
+  }
+
+  if (email !== undefined && String(email).trim() !== "") {
+    if (!EMAIL_REGEX.test(String(email).trim())) {
+      return "Customer email is not valid";
+    }
+  }
+
+  if (address !== undefined && String(address).trim().length > 200) {
+    return "Address must be at most 200 characters";
+  }
+
+  if (creditLimit !== undefined && creditLimit !== "") {
+    const parsedLimit = Number(creditLimit);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 0) {
+      return "Credit limit must be 0 or greater";
+    }
+  }
+
+  if (openingBalance !== undefined && openingBalance !== "") {
+    const parsedBalance = Number(openingBalance);
+    if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+      return "Opening balance must be 0 or greater";
+    }
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 1000) {
+    return "Notes must be at most 1000 characters";
+  }
+
+  return null;
+}
+
+export function validateKhataEntry(body) {
+  const { entryType, amount, paymentMethod, referenceNo, entryDate, notes } =
+    body ?? {};
+
+  if (!KHATA_ENTRY_TYPES.includes(String(entryType || "").trim())) {
+    return "Entry type must be credit or payment";
+  }
+
+  const parsedAmount = Number(amount);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    return "Amount must be greater than 0";
+  }
+
+  if (
+    paymentMethod !== undefined &&
+    paymentMethod !== "" &&
+    !KHATA_PAYMENT_METHODS.includes(String(paymentMethod).trim())
+  ) {
+    return "Select a valid payment method";
+  }
+
+  if (referenceNo !== undefined && String(referenceNo).trim().length > 80) {
+    return "Reference number must be at most 80 characters";
+  }
+
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(entryDate).trim())) {
+    return "Entry date must be in YYYY-MM-DD format";
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 500) {
+    return "Notes must be at most 500 characters";
+  }
+
+  return null;
+}
+
+const EXPENSE_CATEGORIES = [
+  "Rent",
+  "Utilities",
+  "Salaries",
+  "Transport & Delivery",
+  "Marketing",
+  "Office Supplies",
+  "Maintenance",
+  "Taxes & Fees",
+  "Other",
+];
+
+const EXPENSE_PAYMENT_METHODS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Petty Cash",
+];
+
+const ACCOUNT_TYPES = ["Asset", "Liability", "Equity", "Revenue", "Expense"];
+
+export function validateExpense(body) {
+  const {
+    title,
+    category,
+    amount,
+    paymentMethod,
+    vendorName,
+    referenceNo,
+    expenseDate,
+    notes,
+  } = body ?? {};
+
+  if (typeof title !== "string" || title.trim().length < 2 || title.trim().length > 140) {
+    return "Expense title must be between 2 and 140 characters";
+  }
+
+  if (
+    category !== undefined &&
+    category !== "" &&
+    !EXPENSE_CATEGORIES.includes(String(category).trim())
+  ) {
+    return "Select a valid expense category";
+  }
+
+  const parsedAmount = Number(amount);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    return "Expense amount must be greater than 0";
+  }
+
+  if (
+    paymentMethod !== undefined &&
+    paymentMethod !== "" &&
+    !EXPENSE_PAYMENT_METHODS.includes(String(paymentMethod).trim())
+  ) {
+    return "Select a valid expense payment method";
+  }
+
+  if (vendorName !== undefined && String(vendorName).trim().length > 120) {
+    return "Vendor or payee name must be at most 120 characters";
+  }
+
+  if (referenceNo !== undefined && String(referenceNo).trim().length > 80) {
+    return "Reference number must be at most 80 characters";
+  }
+
+  if (expenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(expenseDate).trim())) {
+    return "Expense date must be in YYYY-MM-DD format";
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 1000) {
+    return "Notes must be at most 1000 characters";
+  }
+
+  return null;
+}
+
+export function validateJournalEntry(body) {
+  const { description, entryDate, lines } = body ?? {};
+
+  if (
+    typeof description !== "string" ||
+    description.trim().length < 3 ||
+    description.trim().length > 240
+  ) {
+    return "Journal description must be between 3 and 240 characters";
+  }
+
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(entryDate).trim())) {
+    return "Entry date must be in YYYY-MM-DD format";
+  }
+
+  if (!Array.isArray(lines) || lines.length < 2) {
+    return "At least two ledger lines are required";
+  }
+
+  let totalDebit = 0;
+  let totalCredit = 0;
+  for (const line of lines) {
+    if (
+      typeof line?.accountCode !== "string" ||
+      !line.accountCode.trim() ||
+      typeof line?.accountName !== "string" ||
+      !line.accountName.trim()
+    ) {
+      return "Each journal line requires accountCode and accountName";
+    }
+    if (!ACCOUNT_TYPES.includes(String(line?.accountType || "").trim())) {
+      return "Invalid accountType on journal line";
+    }
+    const debit = Number(line?.debit ?? 0);
+    const credit = Number(line?.credit ?? 0);
+    if (!Number.isFinite(debit) || debit < 0 || !Number.isFinite(credit) || credit < 0) {
+      return "Debit and credit amounts must be 0 or greater";
+    }
+    if (debit === 0 && credit === 0) {
+      return "Each journal line must have a non-zero debit or credit amount";
+    }
+    totalDebit += debit;
+    totalCredit += credit;
+  }
+
+  if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) >= 0.02) {
+    return "Total debits must equal total credits";
+  }
+
   return null;
 }

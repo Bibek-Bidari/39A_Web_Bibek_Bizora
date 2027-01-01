@@ -4,6 +4,7 @@ import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
 import { getProducts } from "../api/product";
+import { getCustomers } from "../api/customer";
 import { createInvoice } from "../api/invoice";
 
 const PAYMENT_MODES = ["Cash", "Fonepay", "Card", "Khata / Due"];
@@ -13,6 +14,7 @@ export default function SalesPOS() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
+  const [khataCustomers, setKhataCustomers] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedProductId, setSelectedProductId] = useState("");
   const [entryQty, setEntryQty] = useState(1);
@@ -38,6 +40,9 @@ export default function SalesPOS() {
     getProducts()
       .then((data) => setProducts(data.products || []))
       .catch((err) => setError(err.message));
+    getCustomers({ status: "active" })
+      .then((data) => setKhataCustomers(data.customers || []))
+      .catch(() => {});
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -553,11 +558,28 @@ export default function SalesPOS() {
               <div className="mt-3 space-y-2.5">
                 <input
                   type="text"
+                  list="khata-customer-list"
                   placeholder="Customer name"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setCustomerName(nextName);
+                    const matched = khataCustomers.find(
+                      (c) =>
+                        c.name.toLowerCase() === nextName.trim().toLowerCase(),
+                    );
+                    if (matched) {
+                      setCustomerPhone(matched.phone || "");
+                      setCustomerAddress(matched.address || "");
+                    }
+                  }}
                   className="min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-brand-600"
                 />
+                <datalist id="khata-customer-list">
+                  {khataCustomers.map((c) => (
+                    <option key={c.id} value={c.name} />
+                  ))}
+                </datalist>
                 <input
                   type="tel"
                   placeholder="Phone (optional)"

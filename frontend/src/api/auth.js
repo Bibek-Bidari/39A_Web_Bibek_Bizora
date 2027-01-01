@@ -16,13 +16,16 @@ export function getCurrentUser() {
   return api("/auth/me");
 }
 
-export function forgotPasswordRequest(identifier) {
+export function forgotPassword(email) {
   return api("/auth/forgot-password", {
     method: "POST",
-    body: { identifier },
+    body: { email },
   });
 }
 
-export function resetPasswordWithCode(payload) {
-  return api("/auth/reset-password", { method: "POST", body: payload });
+export function resetPassword(token, password, confirmPassword) {
+  return api("/auth/reset-password", {
+    method: "POST",
+    body: { token, password, confirmPassword },
+  });
 }

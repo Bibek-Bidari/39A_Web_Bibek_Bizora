@@ -6,7 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, isOwner, logout } = useAuth();
+  const { user, isOwner, canAccessAccounting, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -20,17 +20,16 @@ export default function PortalLayout() {
     { label: "Sales Management", to: "/sales" },
     { label: "Invoices", to: "/invoices" },
     { label: "Purchase Management", to: "/purchases" },
+    { label: "Supplier Management", to: "/suppliers" },
+    { label: "Customer Khata", to: "/customers" },
+    ...(canAccessAccounting
+      ? [{ label: "Expense & Accounting", to: "/accounting" }]
+      : []),
     { label: "Product Management", to: "/products" },
     { label: "Inventory", to: "/inventory" },
     { label: "Financial Reports", to: "/reports" },
     { label: "Business / Branches", to: "/business" },
     { label: "Settings & Profile", to: "/profile" },
-  ];
-
-  const upcomingModules = [
-    "Supplier Management",
-    "Customer Khata",
-    "Expense & Accounting",
   ];
 
   return (
@@ -84,18 +83,6 @@ export default function PortalLayout() {
             >
               <span>{item.label}</span>
             </NavLink>
-          ))}
-
-          <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Upcoming Modules
-          </p>
-          {upcomingModules.map((label) => (
-            <div
-              key={label}
-              className="rounded-lg px-3 py-2 text-xs text-slate-500"
-            >
-              {label}
-            </div>
           ))}
         </nav>
 

@@ -8,6 +8,7 @@ import RoleRoute from "./routes/RoleRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -17,6 +18,9 @@ const SalesPOS = lazy(() => import("./pages/SalesPOS"));
 const Invoices = lazy(() => import("./pages/Invoices"));
 const InvoiceDetail = lazy(() => import("./pages/InvoiceDetail"));
 const Purchases = lazy(() => import("./pages/Purchases"));
+const Suppliers = lazy(() => import("./pages/Suppliers"));
+const Customers = lazy(() => import("./pages/Customers"));
+const Accounting = lazy(() => import("./pages/Accounting"));
 const Products = lazy(() => import("./pages/Products"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Team = lazy(() => import("./pages/Team"));
@@ -44,6 +48,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
@@ -57,6 +62,13 @@ export default function App() {
             <Route path="/business" element={<BusinessProfile />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/profile" element={<Profile />} />
+            <Route element={<RoleRoute roles={["owner", "accountant", "staff"]} />}>
+              <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/customers" element={<Customers />} />
+            </Route>
+            <Route element={<RoleRoute roles={["owner", "accountant"]} />}>
+              <Route path="/accounting" element={<Accounting />} />
+            </Route>
             <Route element={<RoleRoute roles={["owner"]} />}>
               <Route path="/team" element={<Team />} />
             </Route>

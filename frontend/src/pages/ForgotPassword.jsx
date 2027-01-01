@@ -1,77 +1,34 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
-import PasswordInput from "../components/ui/PasswordInput";
-import {
-  forgotPasswordRequest,
-  resetPasswordWithCode,
-} from "../api/auth";
+import Input from "../components/ui/Input";
+import { forgotPassword } from "../api/auth";
+import { useToast } from "../hooks/useToast";
+import { validateForgot } from "../utils/validators";
 
 export default function ForgotPassword() {
-  const navigate = useNavigate();
-  const [step, setStep] = useState(1);
-  const [identifier, setIdentifier] = useState("");
-  const [code, setCode] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const toast = useToast();
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
-  const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  async function handleSendCode(e) {
-    e.preventDefault();
-    if (submitting) return;
-    setServerError("");
-    setNotice("");
-    if (!identifier.trim()) {
-      setServerError("Enter your registered email or mobile number");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const data = await forgotPasswordRequest(identifier.trim());
-      setNotice(
-        data.resetCode
-          ? `Verification code generated: ${data.resetCode} (expires in 15 minutes)`
-          : data.message,
-      );
-      setStep(2);
-    } catch (err) {
-      setServerError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleResetPassword(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (submitting) return;
     setServerError("");
 
-    if (!/^\d{6}$/.test(code.trim())) {
-      setServerError("Enter the 6-digit verification code");
-      return;
-    }
-    if (newPassword.length < 8) {
-      setServerError("New password must be at least 8 characters");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setServerError("Passwords do not match");
-      return;
-    }
+    const nextErrors = validateForgot({ email });
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
     try {
-      await resetPasswordWithCode({
-        identifier: identifier.trim(),
-        code: code.trim(),
-        newPassword,
-        confirmPassword,
-      });
-      navigate("/login", { state: { passwordReset: true } });
+      const data = await forgotPassword(email.trim());
+      toast(data.message || "Reset link sent if account exists.");
+      setSent(true);
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -91,8 +48,8 @@ export default function ForgotPassword() {
             <span className="mt-1 block text-brand-600">Every Business.</span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-            Reset your Bizora password using your registered email address or
-            10-digit mobile number.
+            Enter your registered email address and we will send you a password
+            reset link.
           </p>
         </div>
 
@@ -110,94 +67,67 @@ export default function ForgotPassword() {
             &larr; Back to Login
           </Link>
 
-          <h2 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Reset your password
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            {step === 1
-              ? "Enter your registered email or mobile number and we'll generate a verification code."
-              : "Enter the 6-digit verification code and choose a new password."}
-          </p>
-
-          <div className="mt-6 space-y-4">
-            <Alert type="success">{notice}</Alert>
-            <Alert>{serverError}</Alert>
-          </div>
-
-          {step === 1 ? (
-            <form onSubmit={handleSendCode} noValidate className="mt-5 space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="reset-identifier"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Email or Mobile Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="reset-identifier"
-                  type="text"
-                  placeholder="e.g. aarav@abcbusiness.com.np or 9801234567"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
-                />
-              </div>
-
-              <Button type="submit" className="w-full" disabled={submitting}>
-                {submitting ? "Sending Code..." : "Send Reset Code →"}
-              </Button>
-            </form>
-          ) : (
-            <form
-              onSubmit={handleResetPassword}
-              noValidate
-              className="mt-5 space-y-4"
-            >
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="reset-code"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  6-Digit Verification Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="reset-code"
-                  type="text"
-                  placeholder="6-digit code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-sm text-slate-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
-                />
-              </div>
-
-              <PasswordInput
-                id="reset-new-password"
-                label="New Password *"
-                placeholder="Minimum 8 characters with letters & numbers"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <PasswordInput
-                id="reset-confirm-password"
-                label="Confirm New Password *"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-
-              <div className="flex gap-3">
+          {sent ? (
+            <div className="mt-4 space-y-4">
+              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+                Check your email
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                If an account matches{" "}
+                <span className="font-semibold text-slate-900">{email.trim()}</span>,
+                we sent a password reset link that stays active for 30 minutes.
+              </p>
+              <p className="text-sm text-slate-600">
+                Didn&apos;t receive an email? Check your spam folder or try
+                another address.
+              </p>
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setStep(1)}
+                  onClick={() => setSent(false)}
                 >
-                  Back
+                  Try another email
                 </Button>
-                <Button type="submit" className="flex-1" disabled={submitting}>
-                  {submitting ? "Resetting..." : "Update Password"}
+                <Button as={Link} to="/login">
+                  Return to Login
                 </Button>
               </div>
-            </form>
+            </div>
+          ) : (
+            <>
+              <h2 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
+                Forgot your password?
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600">
+                Enter your email and we will send you a reset link.
+              </p>
+
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="mt-6 flex flex-col gap-4"
+              >
+                <Alert>{serverError}</Alert>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  label="Email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors({});
+                  }}
+                  error={errors.email}
+                />
+                <Button type="submit" className="w-full" disabled={submitting}>
+                  {submitting ? "Sending..." : "Send reset link"}
+                </Button>
+              </form>
+            </>
           )}
         </div>
 

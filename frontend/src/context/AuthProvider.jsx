@@ -38,6 +38,9 @@ export default function AuthProvider({ children }) {
   const canEditProducts = isOwner || isAccountant;
   const canDeleteProducts = isOwner;
   const canManageTeam = isOwner;
+  const canManageSuppliers = isOwner || isAccountant;
+  const canManageCustomers = isOwner || isAccountant;
+  const canAccessAccounting = isOwner || isAccountant;
 
   return (
     <AuthContext.Provider
@@ -50,6 +53,9 @@ export default function AuthProvider({ children }) {
         canEditProducts,
         canDeleteProducts,
         canManageTeam,
+        canManageSuppliers,
+        canManageCustomers,
+        canAccessAccounting,
         updateUser: setUser,
         login,
         register,
