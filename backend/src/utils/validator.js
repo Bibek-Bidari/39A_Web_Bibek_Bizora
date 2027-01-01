@@ -593,3 +593,133 @@ export function validateKhataEntry(body) {
 
   return null;
 }
+
+const EXPENSE_CATEGORIES = [
+  "Rent",
+  "Utilities",
+  "Salaries",
+  "Transport & Delivery",
+  "Marketing",
+  "Office Supplies",
+  "Maintenance",
+  "Taxes & Fees",
+  "Other",
+];
+
+const EXPENSE_PAYMENT_METHODS = [
+  "Cash",
+  "Fonepay",
+  "Bank Transfer",
+  "Card",
+  "Petty Cash",
+];
+
+const ACCOUNT_TYPES = ["Asset", "Liability", "Equity", "Revenue", "Expense"];
+
+export function validateExpense(body) {
+  const {
+    title,
+    category,
+    amount,
+    paymentMethod,
+    vendorName,
+    referenceNo,
+    expenseDate,
+    notes,
+  } = body ?? {};
+
+  if (typeof title !== "string" || title.trim().length < 2 || title.trim().length > 140) {
+    return "Expense title must be between 2 and 140 characters";
+  }
+
+  if (
+    category !== undefined &&
+    category !== "" &&
+    !EXPENSE_CATEGORIES.includes(String(category).trim())
+  ) {
+    return "Select a valid expense category";
+  }
+
+  const parsedAmount = Number(amount);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    return "Expense amount must be greater than 0";
+  }
+
+  if (
+    paymentMethod !== undefined &&
+    paymentMethod !== "" &&
+    !EXPENSE_PAYMENT_METHODS.includes(String(paymentMethod).trim())
+  ) {
+    return "Select a valid expense payment method";
+  }
+
+  if (vendorName !== undefined && String(vendorName).trim().length > 120) {
+    return "Vendor or payee name must be at most 120 characters";
+  }
+
+  if (referenceNo !== undefined && String(referenceNo).trim().length > 80) {
+    return "Reference number must be at most 80 characters";
+  }
+
+  if (expenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(expenseDate).trim())) {
+    return "Expense date must be in YYYY-MM-DD format";
+  }
+
+  if (notes !== undefined && String(notes).trim().length > 1000) {
+    return "Notes must be at most 1000 characters";
+  }
+
+  return null;
+}
+
+export function validateJournalEntry(body) {
+  const { description, entryDate, lines } = body ?? {};
+
+  if (
+    typeof description !== "string" ||
+    description.trim().length < 3 ||
+    description.trim().length > 240
+  ) {
+    return "Journal description must be between 3 and 240 characters";
+  }
+
+  if (entryDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(entryDate).trim())) {
+    return "Entry date must be in YYYY-MM-DD format";
+  }
+
+  if (!Array.isArray(lines) || lines.length < 2) {
+    return "At least two ledger lines are required";
+  }
+
+  let totalDebit = 0;
+  let totalCredit = 0;
+  for (const line of lines) {
+    if (
+      typeof line?.accountCode !== "string" ||
+      !line.accountCode.trim() ||
+      typeof line?.accountName !== "string" ||
+      !line.accountName.trim()
+    ) {
+      return "Each journal line requires accountCode and accountName";
+    }
+    if (!ACCOUNT_TYPES.includes(String(line?.accountType || "").trim())) {
+      return "Invalid accountType on journal line";
+    }
+    const debit = Number(line?.debit ?? 0);
+    const credit = Number(line?.credit ?? 0);
+    if (!Number.isFinite(debit) || debit < 0 || !Number.isFinite(credit) || credit < 0) {
+      return "Debit and credit amounts must be 0 or greater";
+    }
+    if (debit === 0 && credit === 0) {
+      return "Each journal line must have a non-zero debit or credit amount";
+    }
+    totalDebit += debit;
+    totalCredit += credit;
+  }
+
+  if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) >= 0.02) {
+    return "Total debits must equal total credits";
+  }
+
+  return null;
+}
