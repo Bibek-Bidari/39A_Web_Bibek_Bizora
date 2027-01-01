@@ -8,6 +8,10 @@ import {
   uploadPath,
 } from "../utils/files.js";
 import * as Purchase from "../models/purchaseModel.js";
+import {
+  removeJournalBySource,
+  syncPurchaseJournal,
+} from "../models/accountingModel.js";
 
 function parseId(value) {
   const id = Number(value);
@@ -99,6 +103,8 @@ export async function createPurchase(req, res) {
       createdBy: req.user.id,
     });
 
+    await syncPurchaseJournal(purchase, req.user.id);
+
     res.status(201).json({
       message: "Purchase recorded",
       purchase: publicPurchase(purchase),
@@ -164,6 +170,8 @@ export async function updatePurchase(req, res) {
     if (billPath && existing.bill_path) {
       await removeUpload(existing.bill_path);
     }
+
+    await syncPurchaseJournal(updated, req.user.id);
 
     res.json({
       message: "Purchase updated",
@@ -243,6 +251,7 @@ export async function deletePurchase(req, res) {
   }
 
   const deleted = await Purchase.deletePurchase(id, req.user.business_id);
+  await removeJournalBySource(req.user.business_id, "purchase", id);
   await removeUpload(deleted?.bill_path);
   res.json({ message: "Purchase deleted", purchase: deleted });
 }
