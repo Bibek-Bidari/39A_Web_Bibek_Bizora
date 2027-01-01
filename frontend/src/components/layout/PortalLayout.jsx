@@ -6,7 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, isOwner, logout } = useAuth();
+  const { user, isOwner, canAccessAccounting, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -22,7 +22,9 @@ export default function PortalLayout() {
     { label: "Purchase Management", to: "/purchases" },
     { label: "Supplier Management", to: "/suppliers" },
     { label: "Customer Khata", to: "/customers" },
-    { label: "Expense & Accounting", to: "/accounting" },
+    ...(canAccessAccounting
+      ? [{ label: "Expense & Accounting", to: "/accounting" }]
+      : []),
     { label: "Product Management", to: "/products" },
     { label: "Inventory", to: "/inventory" },
     { label: "Financial Reports", to: "/reports" },

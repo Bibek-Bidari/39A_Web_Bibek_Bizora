@@ -57,14 +57,18 @@ export default function App() {
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/invoices/:id" element={<InvoiceDetail />} />
             <Route path="/purchases" element={<Purchases />} />
-            <Route path="/suppliers" element={<Suppliers />} />
-            <Route path="/customers" element={<Customers />} />
-            <Route path="/accounting" element={<Accounting />} />
             <Route path="/products" element={<Products />} />
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/business" element={<BusinessProfile />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/profile" element={<Profile />} />
+            <Route element={<RoleRoute roles={["owner", "accountant", "staff"]} />}>
+              <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/customers" element={<Customers />} />
+            </Route>
+            <Route element={<RoleRoute roles={["owner", "accountant"]} />}>
+              <Route path="/accounting" element={<Accounting />} />
+            </Route>
             <Route element={<RoleRoute roles={["owner"]} />}>
               <Route path="/team" element={<Team />} />
             </Route>
